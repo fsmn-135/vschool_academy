@@ -133,3 +133,116 @@
             </div>
         </div>
     </section>
+    <section id="portalView" class="view-section">
+        <div class="portal-header">
+            <div>
+                <strong id="portalUserName" style="font-size:16px;"></strong>
+                <div id="portalUserRole" style="font-size:12px; color:#cbd5e1;"></div>
+            </div>
+            <div style="display:flex; gap:6px; align-items:center;">
+                <button class="btn-orange" onclick="toggleGlobalLanguage()" style="padding:6px 10px; font-size:12px;">🌐 EN/عربي</button>
+                <button class="btn-orange" onclick="openSettingsPanel()" style="background:#0f766e; padding:6px 10px; font-size:12px;">⚙️ الإعدادات</button>
+                <button class="btn-danger" onclick="logoutUser()">خروج آمن</button>
+            </div>
+        </div>
+
+        <div class="container container-wide">
+            <div class="nav-pills" id="portalNavPills"></div>
+
+            <div id="panel_admin" class="sub-panel">
+                <div class="white-card">
+                    <h3 style="color:#165b73; margin-bottom:12px;">🏢 إدارة الفروع والأقسام والفصول الدراسية</h3>
+                    <form onsubmit="createBranch(event)">
+                        <div class="form-group"><label>اسم الفرع:</label><input type="text" id="bName" required></div>
+                        <div class="form-group">
+                            <label>القسم التعليمي:</label>
+                            <select id="bSection">
+                                <option value="both">القسم العربي + القسم الإنجليزي</option>
+                                <option value="arabic">القسم العربي</option>
+                                <option value="english">القسم الإنجليزي</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>الفصل الدراسي:</label>
+                            <select id="bSemester">
+                                <option value="first">الفصل الأول</option>
+                                <option value="second">الفصل الثاني</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn-primary">حفظ الفرع ✓</button>
+                    </form>
+                </div>
+
+                <div class="white-card">
+                    <h3 style="color:#165b73; margin-bottom:12px;">👥 قسم الموظفين والإداريين والمستخدمين والصلاحيات</h3>
+                    <form onsubmit="createAccount(event)">
+                        <div class="form-group"><label>الاسم الكامل:</label><input type="text" id="accFull" required></div>
+                        <div class="form-group"><label>اسم الدخول (الاسم الأول):</label><input type="text" id="accFirst" required></div>
+                        <div class="form-group"><label>الهاتف / واتساب:</label><input type="text" id="accPhone" required></div>
+                        <div class="form-group"><label>كلمة المرور الدائمة:</label><input type="text" id="accPass" required></div>
+                        <div class="form-group">
+                            <label>الصفة الوظيفية:</label>
+                            <select id="accRole">
+                                <option value="staff">موظف / إداري</option>
+                                <option value="supervisor">مشرف تربوي / تعليمي</option>
+                                <option value="teacher">معلم</option>
+                                <option value="student">طالب</option>
+                                <option value="parent">ولي أمر طالب</option>
+                                <option value="admin">مدير منصة</option>
+                            </select>
+                        </div>
+                        <div class="form-group"><label>الصف والشعبة (للطلاب والمعلمين):</label><input type="text" id="accGrade" placeholder="مثال: الصف الأول - شعبة أ"></div>
+                        <div class="form-group">
+                            <label>منح الصلاحيات (بصلاحية المدير فقط):</label>
+                            <div class="perm-grid">
+                                <label class="perm-item"><input type="checkbox" id="pm_grant"> منح الصلاحيات</label>
+                                <label class="perm-item"><input type="checkbox" id="pm_branches"> إدارة الفروع</label>
+                                <label class="perm-item"><input type="checkbox" id="pm_staff"> إدارة الموظفين والطلاب</label>
+                                <label class="perm-item"><input type="checkbox" id="pm_schedule"> إعداد الجداول</label>
+                                <label class="perm-item"><input type="checkbox" id="pm_lessons"> إعداد ورفع الدروس</label>
+                                <label class="perm-item"><input type="checkbox" id="pm_exams"> إعداد الاختبارات</label>
+                                <label class="perm-item"><input type="checkbox" id="pm_live"> الفصول والسبورة</label>
+                                <label class="perm-item"><input type="checkbox" id="pm_finance"> النظام المالي</label>
+                                <label class="perm-item"><input type="checkbox" id="pm_backup"> تصدير النسخ الاحتياطية</label>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn-primary">إنشاء الحساب وحفظ الصلاحيات ✓</button>
+                    </form>
+                </div>
+            </div>
+
+            <div id="panel_academic" class="sub-panel">
+                <div class="white-card" id="teacherExamCreator" style="display:none;">
+                    <h3 style="color:#165b73; margin-bottom:12px;">📝 إعداد اختبار (آلي أو يدوي مرفوع بكل الصيغ)</h3>
+                    <form onsubmit="publishExam(event)">
+                        <div class="form-group"><label>عنوان الاختبار والمادة:</label><input type="text" id="exTitle" required></div>
+                        <div class="form-group"><label>الصف والشعبة:</label><input type="text" id="exGrade" required></div>
+                        <div class="form-group">
+                            <label>نوع الاختبار:</label>
+                            <select id="exMode" onchange="toggleExamMode(this.value)">
+                                <option value="manual_file">اختبار يدوي جاهز (رفع ملف بكل الصيغ: PDF, Word, صور, ZIP)</option>
+                                <option value="auto">اختبار آلي (أسئلة وخيارات وتصحيح آلي)</option>
+                            </select>
+                        </div>
+                        <div id="fileExamBox" class="form-group">
+                            <label>اختر ملف الاختبار اليدوي (أي صيغة):</label>
+                            <input type="file" id="exFile">
+                        </div>
+                        <div id="autoExamBox" style="display:none;">
+                            <div class="form-group"><label>سؤال الاختبار الآلي:</label><input type="text" id="exQText"></div>
+                            <div class="form-group"><label>الخيارات (افصل بينها بفاصلة):</label><input type="text" id="exQOpts" placeholder="خيار 1, خيار 2, خيار 3"></div>
+                            <div class="form-group"><label>الإجابة الصحيحة:</label><input type="text" id="exQAns"></div>
+                        </div>
+                        <div class="form-group"><label>الدرجة الكلية:</label><input type="number" id="exScore" value="100" required></div>
+                        <div class="form-group"><label>عدد محاولات الحل المسموحة:</label><input type="number" id="exAttempts" value="1" min="1"></div>
+                        <div class="form-group"><label>وقت بدء الاختبار:</label><input type="datetime-local" id="exStart" required></div>
+                        <div class="form-group"><label>وقت انتهاء وإغلاق الاختبار تلقائياً:</label><input type="datetime-local" id="exEnd" required></div>
+                        <button type="submit" class="btn-primary">نشر الاختبار وتفعيل الرقابة الآلية ✓</button>
+                    </form>
+                </div>
+
+                <div class="white-card">
+                    <h3 style="color:#165b73; margin-bottom:12px;">📚 الدروس والاختبارات المتاحة وإرسال الحلول</h3>
+                    <div id="examsListContainer">جاري تحميل الاختبارات والدروس...</div>
+                </div>
+            </div>
