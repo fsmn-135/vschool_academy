@@ -246,3 +246,76 @@
                     <div id="examsListContainer">جاري تحميل الاختبارات والدروس...</div>
                 </div>
             </div>
+            <div id="panel_live" class="sub-panel">
+                <div class="white-card">
+                    <h3 style="color:#165b73; margin-bottom:10px;">🎥 الفصول التفاعلية المباشرة (صوت / فيديو)</h3>
+                    <p style="font-size:13px; color:#64748b; margin-bottom:10px;">بث مباشر مجاني بالكامل مرتبط بالصف والشعبة والمادة:</p>
+                    <div class="form-group">
+                        <label>رمز الفصل / المادة:</label>
+                        <input type="text" id="liveRoomName" placeholder="مثال: رياضيات_الأول_الثانوي">
+                    </div>
+                    <button class="btn-primary" onclick="startLiveVideo()">بدء / دخول الفصل المباشر (صوت وصورة)</button>
+                    <div id="jitsiContainer" style="margin-top:14px; width:100%; height:360px; display:none; border-radius:12px; overflow:hidden;"></div>
+                </div>
+
+                <div class="white-card">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                        <h3 style="color:#165b73;">🎨 السبورة التفاعلية المباشرة</h3>
+                        <button class="btn-danger" onclick="clearBoard()">مسح السبورة</button>
+                    </div>
+                    <canvas id="whiteboardCanvas"></canvas>
+                </div>
+            </div>
+
+            <div id="panel_archive" class="sub-panel">
+                <div class="white-card">
+                    <h3 style="color:#165b73; margin-bottom:12px;">💬 التواصل الداخلي وحفظ الوسائط (كتابي / صور / صوت / فيديو)</h3>
+                    <form onsubmit="sendInternalMessage(event)">
+                        <div class="form-group"><label>نص الرسالة أو التوجيه:</label><textarea id="msgBody" rows="3" required></textarea></div>
+                        <div class="form-group"><label>إرفاق ملف (صورة / صوت / فيديو / مستند):</label><input type="file" id="msgMedia"></div>
+                        <button type="submit" class="btn-primary">إرسال وحفظ في الأرشيف السحابي ✓</button>
+                    </form>
+                </div>
+
+                <div class="white-card">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                        <h3 style="color:#165b73;">🗄️ سجل الرقابة والأرشيف الشامل</h3>
+                        <div>
+                            <button class="btn-orange" onclick="downloadExternalBackup('activity_logs', 'csv')">💾 تصدير الأرشيف (Excel)</button>
+                            <button class="btn-orange" onclick="downloadExternalBackup('users', 'csv')">💾 تصدير المستخدمين</button>
+                        </div>
+                    </div>
+                    <table>
+                        <thead><tr><th>المستخدم</th><th>الإجراء</th><th>المرفق</th><th>التاريخ والوقت</th></tr></thead>
+                        <tbody id="archiveRows"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div id="panel_settings" class="sub-panel">
+                <div class="white-card">
+                    <h3 style="color:#165b73; margin-bottom:12px;">⚙️ إعدادات الحساب الشخصي</h3>
+                    <form onsubmit="updateMySettings(event)">
+                        <div class="form-group"><label>الاسم الكامل (للعرض):</label><input type="text" id="setFullName" required></div>
+                        <div class="form-group"><label>رقم الهاتف / واتساب:</label><input type="text" id="setPhone" required></div>
+                        <div class="form-group"><label>كلمة المرور الدائمة الجديدة:</label><input type="text" id="setPassword" required></div>
+                        <div class="form-group">
+                            <label>لغة الواجهة المفضلة:</label>
+                            <select id="setLangPref" onchange="applyLanguage(this.value)">
+                                <option value="ar">العربية (Arabic)</option>
+                                <option value="en">الإنجليزية (English)</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn-primary">حفظ التعديلات في السحابة ✓</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div id="footerRights">جميع الحقوق محفوظة © 2026 أكاديمية فيرتشوال سكول | V-School</div>
+        <div id="devCreditText" style="font-size: 12.5px; color: #fde68a; font-weight: 700;">
+            برمجة وتطوير: <span style="color: #ffffff; letter-spacing: 0.5px;">Fawaz ALamrani</span>
+        </div>
+    </footer>
