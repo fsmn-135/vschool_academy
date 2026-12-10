@@ -253,4 +253,55 @@
                     <div id="examsListContainer">جاري تحميل الاختبارات والدروس...</div>
                 </div>
             </div>
+            <!-- 3. قسم الفصول المباشرة (صوت وصورة) والسبورة التفاعلية -->
+            <div id="panel_live" class="sub-panel">
+                <div class="white-card">
+                    <h3 style="color:#165b73; margin-bottom:10px;">🎥 الفصول التفاعلية المباشرة (صوت / فيديو)</h3>
+                    <p style="font-size:13px; color:#64748b; margin-bottom:10px;">بث مباشر مجاني بالكامل مرتبط بالصف والشعبة والمادة:</p>
+                    <div class="form-group">
+                        <label>رمز الفصل / المادة:</label>
+                        <input type="text" id="liveRoomName" placeholder="مثال: رياضيات_الأول_الثانوي">
+                    </div>
+                    <button class="btn-primary" onclick="startLiveVideo()">بدء / دخول الفصل المباشر (صوت وصورة)</button>
+                    <div id="jitsiContainer" style="margin-top:14px; width:100%; height:360px; display:none; border-radius:12px; overflow:hidden;"></div>
+                </div>
+
+                <div class="white-card">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                        <h3 style="color:#165b73;">🎨 السبورة التفاعلية المباشرة</h3>
+                        <button class="btn-danger" onclick="clearBoard()">مسح السبورة</button>
+                    </div>
+                    <canvas id="whiteboardCanvas"></canvas>
+                </div>
+            </div>
+
+            <!-- 4. قسم التواصل الداخلي وسجل الرقابة والأرشيف الشامل -->
+            <div id="panel_archive" class="sub-panel">
+                <div class="white-card">
+                    <h3 style="color:#165b73; margin-bottom:12px;">💬 التواصل الداخلي وحفظ الوسائط (كتابي / صور / صوت / فيديو)</h3>
+                    <form onsubmit="sendInternalMessage(event)">
+                        <div class="form-group"><label>نص الرسالة أو التوجيه:</label><textarea id="msgBody" rows="3" required></textarea></div>
+                        <div class="form-group"><label>إرفاق ملف (صورة / صوت / فيديو / مستند):</label><input type="file" id="msgMedia"></div>
+                        <button type="submit" class="btn-primary">إرسال وحفظ في الأرشيف السحابي ✓</button>
+                    </form>
+                </div>
+
+                <div class="white-card">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                        <h3 style="color:#165b73;">🗄️ سجل الرقابة والأرشيف الشامل</h3>
+                        <div>
+                            <button class="btn-orange" onclick="downloadExternalBackup('activity_logs', 'csv')">💾 تصدير الأرشيف (Excel)</button>
+                            <button class="btn-orange" onclick="downloadExternalBackup('users', 'csv')">💾 تصدير المستخدمين</button>
+                        </div>
+                    </div>
+                    <table>
+                        <thead><tr><th>المستخدم</th><th>الإجراء</th><th>المرفق</th><th>التاريخ والوقت</th></tr></thead>
+                        <tbody id="archiveRows"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer>جميع الحقوق محفوظة © 2026 أكاديمية فيرتشوال سكول | V-School</footer>
 
