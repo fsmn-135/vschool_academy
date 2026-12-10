@@ -77,4 +77,67 @@
     </style>
 </head>
 <body>
+    <!-- الشريط الإعلاني العلوي -->
+    <div class="announcement-ticker">
+        <div class="ticker-content">
+            مرحباً بكم في أكاديمية فيرتشوال سكول V-School — منصة تعليمية سحابية متكاملة (القسم العربي & القسم الإنجليزي)
+        </div>
+    </div>
+
+    <!-- شريط التقويم الهجري والميلادي والوقت الفعلي -->
+    <div class="clock-bar" id="globalLiveClock"></div>
+
+    <!-- البوابة العامة للزوار وتسجيل الدخول -->
+    <section id="publicView" class="view-section active">
+        <div class="container">
+            <div class="logo-box">
+                <svg viewBox="0 0 100 100" width="74" height="74" fill="none">
+                    <path d="M50 15L12 33L50 51L88 33L50 15Z" fill="#165b73"/>
+                    <path d="M25 41V63C25 71 36 78 50 78C64 78 75 71 75 63V41L50 53L25 41Z" fill="#107a78"/>
+                    <path d="M84 35V60" stroke="#e67e22" stroke-width="4" stroke-linecap="round"/>
+                    <circle cx="84" cy="63" r="4" fill="#e67e22"/>
+                </svg>
+            </div>
+
+            <h1 style="font-size: 23px; font-weight: 800; margin-bottom: 4px;">أكاديمية فيرتشوال سكول | V-School</h1>
+            <p style="font-size: 14px; color: #e2e8f0; margin-bottom: 14px;">منصة تعليمية متكاملة (القسم العربي & القسم الإنجليزي)</p>
+
+            <div class="lang-row">
+                <button class="btn-orange" onclick="togglePageDir()">English / عربي</button>
+            </div>
+
+            <div class="glass-banner">
+                <h2 style="font-size: 16px; color: #fde68a; margin-bottom: 6px;">كيف تعمل منصة V-School؟</h2>
+                <p style="font-size: 13.5px; line-height: 1.6;">
+                    بيئة تعليمية سحابية متكاملة تشمل فصولاً مباشرة بالصوت والصورة، سبورة تفاعلية، دروساً واختبارات آلية ويدوية، ومتابعة دقيقة للحضور والدرجات.
+                </p>
+            </div>
+
+            <div class="white-card">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+                    <h3 style="color:#165b73; font-size:19px; font-weight:800;">تسجيل الدخول</h3>
+                    <span style="font-size:11px; background:#f1f5f9; padding:3px 8px; border-radius:6px; color:#475569;">حفظ تلقائي ✓</span>
+                </div>
+                <form onsubmit="authenticateUser(event)">
+                    <div class="form-group">
+                        <label>اسم المستخدم (الاسم الأول / رقم الهاتف / واتساب):</label>
+                        <input type="text" id="authUser" oninput="localStorage.setItem('vs_draft', this.value)" required placeholder="أدخل اسمك أو رقمك...">
+                    </div>
+                    <div class="form-group">
+                        <label>كلمة المرور الدائمة:</label>
+                        <input type="password" id="authPass" required placeholder="••••••••">
+                    </div>
+                    <button type="submit" class="btn-primary">تسجيل الدخول</button>
+                </form>
+                <div id="authMsg" style="margin-top:10px; text-align:center; font-size:13px; font-weight:700; display:none; padding:8px; border-radius:8px;"></div>
+            </div>
+
+            <div class="quick-actions">
+                <button class="action-btn highlight" onclick="alert('للتسجيل وحجز مقعد جديد، تواصل معنا عبر الواتساب.')">احجز الآن</button>
+                <button class="action-btn" onclick="alert('البريد الإلكتروني: info@vschool.com')">التواصل</button>
+                <a class="action-btn" href="https://wa.me" target="_blank">الاستفسار</a>
+                <button class="action-btn" onclick="alert('آراء وتقييمات طلاب وأولياء أمور الأكاديمية')">الآراء</button>
+            </div>
+        </div>
+    </section>
 
