@@ -498,4 +498,195 @@
             nav.innerHTML += `<button class="pill-btn" onclick="openSubPanel('panel_academic', this)">📝 الدروس والاختبارات</button>`;
             nav.innerHTML += `<button class="pill-btn" onclick="openSubPanel('panel_live', this)">🎥 الفصول والسبورة</button>`;
             nav.innerHTML += `<button class="pill-btn" onclick="openSubPanel('panel_archive', this)">💬 التواصل والأرشيف</button>`;
+ === 'en' ? 'Success! Entering portal...' : 'تم الدخول بنجاح! جاري فتح البوابة...';
+
+                await setOnlineStatus(data.id, true);
+                await recordActivity(data, 'تسجيل دخول للمنصة', 'system', 'تم الدخول بنجاح');
+                setTimeout(() => enterPortal(), 400);
+            } catch (err) {
+                msg.style.background = '#fee2e2'; msg.style.color = '#b91c1c';
+                msg.textContent = err.message;
+            }
+        }
+
+        function enterPortal() {
+            document.getElementById('publicView').classList.remove('active');
+            document.getElementById('portalView').classList.add('active');
+            document.getElementById('globalLiveClock').style.display = 'block';
+            initClock('globalLiveClock');
+
+            document.getElementById('portalUserName').textContent = activeUser.full_name;
+            document.getElementById('portalUserRole').textContent = `الصفة: ${activeUser.role} | الصف: ${activeUser.grade_level || 'عام'}`;
+
+            const nav = document.getElementById('portalNavPills');
+            nav.innerHTML = '';
+
+            if (activeUser.role === 'admin' || canDo(activeUser, 'manage_staff') || canDo(activeUser, 'manage_branches')) {
+                nav.innerHTML += `<button class="pill-btn" onclick="openSubPanel('panel_admin', this)">🏢 الإدارة والفروع والموظفين</button>`;
+            }
+            nav.innerHTML += `<button class="pill-btn" onclick="openSubPanel('panel_academic', this)">📝 الدروس والاختبارات</button>`;
+            nav.innerHTML += `<button class="pill-btn" onclick="openSubPanel('panel_live', this)">🎥 الفصول والسبورة</button>`;
+            nav.innerHTML += `<button class="pill-btn" onclick="openSubPanel('panel_archive', this)">💬 التواصل والأرشيف</button>`;
+
+            if (canDo(activeUser, 'manage_exams') || activeUser.role === 'teacher') {
+                document.getElementById('teacherExamCreator').style.display = 'block';
+            }
+
+            if (nav.firstChild) nav.firstChild.click();
+            if (activeLang === 'en') applyLanguage('en');
+            loadExamsList();
+            loadArchiveList();
+            initWhiteboard();
+        }
+
+        function openSubPanel(panelId, btn) {
+            document.querySelectorAll('.sub-panel').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.pill-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(panelId).classList.add('active');
+            if (btn) btn.classList.add('active');
+        }
+
+        function openSettingsPanel() {
+            if (!activeUser) return;
+            openSubPanel('panel_settings', null);
+            document.getElementById('setFullName').value = activeUser.full_name || '';
+            document.getElementById('setPhone').value = activeUser.phone || '';
+            document.getElementById('setPassword').value = activeUser.password || '';
+            document.getElementById('setLangPref').value = activeLang;
+        }
+
+        async function updateMySettings(e) {
+            e.preventDefault();
+            const db = getDB();
+            if (!db || !activeUser) return;
+            const updatedData = {
+                full_name: document.getElementById('setFullName').value.trim(),
+                phone: document.getElementById('setPhone').value.trim(),
+                whatsapp: document.getElementById('setPhone').value.trim(),
+                password: document.getElementById('setPassword').value.trim()
+            };
+            const { error } = await db.from('users').update(updatedData).eq('id', activeUser.id);
+            if (error) return alert(error.message);
+
+            activeUser = { ...activeUser, ...updatedData };
+            localStorage.setItem('vs_active_user', JSON.stringify(activeUser));
+            document.getElementById('portalUserName').textContent = activeUser.full_name;
+            await recordActivity(activeUser, 'تحديث الإعدادات الشخصية', 'system', 'تحديث البيانات الشخصية');
+            alert(activeLang === 'en' ? 'Settings saved successfully ✓' : 'تم حفظ إعداداتك بنجاح ✓');
+        }
+
+        async function logoutUser() {
+            if (activeUser) {
+                await setOnlineStatus(activeUser.id, false);
+                await recordActivity(activeUser, 'تسجيل خروج', 'system', 'تم الخروج من المنصة');
+            }
+            localStorage.removeItem('vs_active_user');
+            location.reload();
+        }
+
+        async function createBranch(e) {
+            e.preventDefault();
+            if (!canDo(activeUser, 'manage_branches')) return alert('لا تملك صلاحية إدارة الفروع.');
+            const db = getDB();
+            const name = document.getElementById('bName').value.trim();
+            await db.from('branches').insert([{
+                name: name,
+                section: document.getElementById('bSection').value,
+                semester: document.getElementById('bSemester').value
+            }]);
+            await recordActivity(activeUser, 'إنشاء فرع جديد', 'text', `الفرع: ${name}`);
+            alert('تم حفظ الفرع بنجاح ✓');
+            e.target.reset();
+        }
+
+        async function createAccount(e) {
+            e.preventDefault();
+            if (!canDo(activeUser, 'manage_staff')) return alert('لا تملك صلاحية إضافة المستخدمين.');
+            const perms = {
+                grant_perms: document.getElementById('pm_grant').checked,
+                manage_branches: document.getElementById('pm_branches').checked,
+                manage_staff: document.getElementById('pm_staff').checked,
+                manage_schedules: document.getElementById('pm_schedule').checked,
+                manage_lessons: document.getElementById('pm_lessons').checked,
+                manage_exams: document.getElementById('pm_exams').checked,
+                live_class: document.getElementById('pm_live').checked,
+                manage_finance: document.getElementById('pm_finance').checked,
+                export_backup: document.getElementById('pm_backup').checked
+            };
+            const full = document.getElementById('accFull').value.trim();
+            const db = getDB();
+            const { error } = await db.from('users').insert([{
+                full_name: full,
+                first_name: document.getElementById('accFirst').value.trim(),
+                phone: document.getElementById('accPhone').value.trim(),
+                whatsapp: document.getElementById('accPhone').value.trim(),
+                password: document.getElementById('accPass').value.trim(),
+                role: document.getElementById('accRole').value,
+                grade_level: document.getElementById('accGrade').value.trim(),
+                permissions: perms
+            }]);
+            if (error) return alert(error.message);
+            await recordActivity(activeUser, 'إضافة موظف/مستخدم', 'text', `تم إضافة: ${full}`);
+            alert('تم حفظ الحساب وصلاحياته ✓');
+            e.target.reset();
+        }
+
+        function toggleExamMode(val) {
+            document.getElementById('fileExamBox').style.display = val === 'manual_file' ? 'block' : 'none';
+            document.getElementById('autoExamBox').style.display = val === 'auto' ? 'block' : 'none';
+        }
+
+        async function publishExam(e) {
+            e.preventDefault();
+            if (!canDo(activeUser, 'manage_exams') && activeUser.role !== 'teacher') {
+                return alert('لا تملك صلاحية نشر الاختبارات.');
+            }
+            const mode = document.getElementById('exMode').value;
+            let fileUrl = null;
+            let questions = [];
+
+            if (mode === 'manual_file') {
+                const file = document.getElementById('exFile').files[0];
+                if (!file) return alert('يرجى اختيار ملف الاختبار.');
+                fileUrl = await uploadMediaAnyFormat(activeUser, file, 'exams', 'رفع اختبار يدوي');
+            } else {
+                questions.push({
+                    q: document.getElementById('exQText').value,
+                    options: document.getElementById('exQOpts').value.split(','),
+                    answer: document.getElementById('exQAns').value.trim()
+                });
+            }
+
+            const title = document.getElementById('exTitle').value.trim();
+            const db = getDB();
+            await db.from('exams').insert([{
+                teacher_id: activeUser.id,
+                subject: title,
+                grade_level: document.getElementById('exGrade').value.trim(),
+                classroom: 'عام',
+                title: title,
+                exam_mode: mode,
+                questions: questions,
+                file_url: fileUrl,
+                total_score: Number(document.getElementById('exScore').value),
+                max_attempts: Number(document.getElementById('exAttempts').value),
+                publish_at: new Date().toISOString(),
+                start_at: new Date(document.getElementById('exStart').value).toISOString(),
+                end_at: new Date(document.getElementById('exEnd').value).toISOString()
+            }]);
+
+            await recordActivity(activeUser, 'نشر اختبار جديد', mode === 'manual_file' ? 'file' : 'text', title, fileUrl);
+            alert('تم نشر الاختبار بنجاح ✓');
+            e.target.reset();
+            loadExamsList();
+        }
+
+        async function loadExamsList() {
+            const db = getDB();
+            if (!db) return;
+            const { data } = await db.from('exams').select('*').order('created_at', { ascending: false });
+            const box = document.getElementById('examsListContainer');
+            box.innerHTML = '';
+            (data || []).forEach(ex => {
+                const fileBtn = ex.file_url ? `<a href="${ex.file_url}" target="_blank" class="btn-orange" style="display:inline-block; text-decoration:none; margin-top:6px;">📥 تحميل ورقة الاختبار</a>` : '';
 
