@@ -319,3 +319,183 @@
             برمجة وتطوير: <span style="color: #ffffff; letter-spacing: 0.5px;">Fawaz ALamrani</span>
         </div>
     </footer>
+    <script>
+        let activeUser = null;
+        let activeLang = localStorage.getItem('vs_lang') || 'ar';
+
+        const dictionary = {
+            "أكاديمية فيرتشوال سكول | V-School": "V-School Academy",
+            "منصة تعليمية متكاملة (القسم العربي & القسم الإنجليزي)": "Integrated Educational Platform (Arabic & English Sections)",
+            "كيف تعمل منصة V-School؟": "How V-School Works?",
+            "بيئة تعليمية سحابية متكاملة تشمل فصولاً مباشرة بالصوت والصورة، سبورة تفاعلية، دروساً واختبارات آلية ويدوية، ومتابعة دقيقة للحضور والدرجات.": "An integrated cloud learning environment with live audio/video classes, interactive whiteboard, automated & manual exams, and accurate tracking.",
+            "تسجيل الدخول": "Login",
+            "حفظ تلقائي ✓": "Auto-Saved ✓",
+            "اسم المستخدم (الاسم الأول / رقم الهاتف / واتساب):": "Username (First Name / Phone / WhatsApp):",
+            "كلمة المرور الدائمة:": "Permanent Password:",
+            "احجز الآن": "Book Now",
+            "التواصل": "Contact",
+            "الاستفسار": "Inquiry",
+            "الآراء": "Reviews",
+            "خروج آمن": "Logout",
+            "⚙️ الإعدادات": "⚙️ Settings",
+            "🏢 الإدارة والفروع والموظفين": "🏢 Admin, Branches & Staff",
+            "📝 الدروس والاختبارات": "📝 Lessons & Exams",
+            "🎥 الفصول والسبورة": "🎥 Live Classes & Board",
+            "💬 التواصل والأرشيف": "💬 Messages & Archive",
+            "🏢 إدارة الفروع والأقسام والفصول الدراسية": "🏢 Branches & Academic Terms Management",
+            "اسم الفرع:": "Branch Name:",
+            "القسم التعليمي:": "Educational Section:",
+            "الفصل الدراسي:": "Academic Semester:",
+            "حفظ الفرع ✓": "Save Branch ✓",
+            "👥 قسم الموظفين والإداريين والمستخدمين والصلاحيات": "👥 Staff, Admins & Users Permissions",
+            "الاسم الكامل:": "Full Name:",
+            "اسم الدخول (الاسم الأول):": "Login Username (First Name):",
+            "الهاتف / واتساب:": "Phone / WhatsApp:",
+            "الصفة الوظيفية:": "Role:",
+            "الصف والشعبة (للطلاب والمعلمين):": "Grade & Classroom:",
+            "إنشاء الحساب وحفظ الصلاحيات ✓": "Create Account & Save Permissions ✓",
+            "📝 إعداد اختبار (آلي أو يدوي مرفوع بكل الصيغ)": "📝 Create Exam (Auto or Manual Any Format)",
+            "عنوان الاختبار والمادة:": "Exam Title & Subject:",
+            "نوع الاختبار:": "Exam Type:",
+            "الدرجة الكلية:": "Total Score:",
+            "عدد محاولات الحل المسموحة:": "Allowed Attempts:",
+            "وقت بدء الاختبار:": "Start Time:",
+            "وقت انتهاء وإغلاق الاختبار تلقائياً:": "End & Auto-Close Time:",
+            "نشر الاختبار وتفعيل الرقابة الآلية ✓": "Publish Exam & Auto-Proctoring ✓",
+            "📚 الدروس والاختبارات المتاحة وإرسال الحلول": "📚 Available Lessons, Exams & Submissions",
+            "🎥 الفصول التفاعلية المباشرة (صوت / فيديو)": "🎥 Live Interactive Classes (Audio / Video)",
+            "بدء / دخول الفصل المباشر (صوت وصورة)": "Start / Join Live Class",
+            "🎨 السبورة التفاعلية المباشرة": "🎨 Live Interactive Whiteboard",
+            "مسح السبورة": "Clear Board",
+            "💬 التواصل الداخلي وحفظ الوسائط (كتابي / صور / صوت / فيديو)": "💬 Internal Messaging & Media Archive",
+            "إرسال وحفظ في الأرشيف السحابي ✓": "Send & Save to Cloud Archive ✓",
+            "🗄️ سجل الرقابة والأرشيف الشامل": "🗄️ Audit Log & Complete Archive",
+            "⚙️ إعدادات الحساب الشخصي": "⚙️ Personal Account Settings",
+            "الاسم الكامل (للعرض):": "Full Display Name:",
+            "رقم الهاتف / واتساب:": "Phone / WhatsApp Number:",
+            "كلمة المرور الدائمة الجديدة:": "New Permanent Password:",
+            "لغة الواجهة المفضلة:": "Preferred Interface Language:",
+            "حفظ التعديلات في السحابة ✓": "Save Changes to Cloud ✓",
+            "جميع الحقوق محفوظة © 2026 أكاديمية فيرتشوال سكول | V-School": "All Rights Reserved © 2026 V-School Academy"
+        };
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const draft = localStorage.getItem('vs_draft');
+            if (draft) document.getElementById('authUser').value = draft;
+
+            if (activeLang === 'en') applyLanguage('en');
+
+            const savedSession = localStorage.getItem('vs_active_user');
+            if (savedSession) {
+                try {
+                    activeUser = JSON.parse(savedSession);
+                    enterPortal();
+                } catch (err) {
+                    localStorage.removeItem('vs_active_user');
+                }
+            }
+        });
+
+        function toggleGlobalLanguage() {
+            applyLanguage(activeLang === 'ar' ? 'en' : 'ar');
+        }
+
+        function applyLanguage(lang) {
+            activeLang = lang;
+            localStorage.setItem('vs_lang', lang);
+            const isEn = lang === 'en';
+            document.documentElement.setAttribute('dir', isEn ? 'ltr' : 'rtl');
+            document.documentElement.setAttribute('lang', isEn ? 'en' : 'ar');
+
+            const ticker = document.querySelector('.ticker-content');
+            if (ticker) {
+                ticker.textContent = isEn
+                    ? 'Welcome to V-School Academy — Integrated Cloud Educational Platform (Arabic & English Sections)'
+                    : 'مرحباً بكم في أكاديمية فيرتشوال سكول V-School — منصة تعليمية سحابية متكاملة (القسم العربي & القسم الإنجليزي)';
+            }
+
+            const devCredit = document.getElementById('devCreditText');
+            if (devCredit) {
+                devCredit.innerHTML = isEn
+                    ? 'Designed & Developed by: <span style="color: #ffffff; letter-spacing: 0.5px;">Fawaz ALamrani</span>'
+                    : 'برمجة وتطوير: <span style="color: #ffffff; letter-spacing: 0.5px;">Fawaz ALamrani</span>';
+            }
+
+            const elements = document.querySelectorAll('h1, h2, h3, label, button, p, div#footerRights');
+            elements.forEach(el => {
+                if (el.children.length > 0 && el.tagName !== 'LABEL') return;
+                const rawText = el.getAttribute('data-ar') || el.textContent.trim();
+                if (!el.getAttribute('data-ar')) el.setAttribute('data-ar', rawText);
+
+                if (isEn && dictionary[rawText]) {
+                    el.textContent = dictionary[rawText];
+                } else if (!isEn && el.getAttribute('data-ar')) {
+                    el.textContent = el.getAttribute('data-ar');
+                }
+            });
+        }
+
+        async function authenticateUser(e) {
+            e.preventDefault();
+            const u = document.getElementById('authUser').value.trim();
+            const p = document.getElementById('authPass').value.trim();
+            const msg = document.getElementById('authMsg');
+            
+            msg.style.display = 'block';
+            msg.style.background = '#e2e8f0';
+            msg.style.color = '#1e293b';
+            msg.textContent = activeLang === 'en' ? 'Connecting to cloud...' : 'جاري الاتصال بالسحابة...';
+
+            if (typeof getDB !== 'function') {
+                msg.style.background = '#fee2e2'; msg.style.color = '#b91c1c';
+                msg.textContent = 'خطأ: ملف core.js غير محمّل.';
+                return;
+            }
+
+            const db = getDB();
+            if (!db) {
+                msg.style.background = '#fee2e2'; msg.style.color = '#b91c1c';
+                msg.textContent = 'يرجى وضع مفاتيح Supabase في ملف core.js أولاً.';
+                return;
+            }
+
+            try {
+                const { data, error } = await db.from('users').select('*')
+                    .or(`first_name.eq.${u},phone.eq.${u},whatsapp.eq.${u}`).maybeSingle();
+
+                if (error) throw new Error(error.message);
+                if (!data || data.password !== p) throw new Error(activeLang === 'en' ? 'Invalid credentials.' : 'بيانات الدخول غير صحيحة.');
+
+                activeUser = data;
+                localStorage.setItem('vs_active_user', JSON.stringify(data));
+                msg.style.background = '#dcfce7'; msg.style.color = '#15803d';
+                msg.textContent = activeLang === 'en' ? 'Success! Entering portal...' : 'تم الدخول بنجاح! جاري فتح البوابة...';
+
+                await setOnlineStatus(data.id, true);
+                await recordActivity(data, 'تسجيل دخول للمنصة', 'system', 'تم الدخول بنجاح');
+                setTimeout(() => enterPortal(), 400);
+            } catch (err) {
+                msg.style.background = '#fee2e2'; msg.style.color = '#b91c1c';
+                msg.textContent = err.message;
+            }
+        }
+
+        function enterPortal() {
+            document.getElementById('publicView').classList.remove('active');
+            document.getElementById('portalView').classList.add('active');
+            document.getElementById('globalLiveClock').style.display = 'block';
+            initClock('globalLiveClock');
+
+            document.getElementById('portalUserName').textContent = activeUser.full_name;
+            document.getElementById('portalUserRole').textContent = `الصفة: ${activeUser.role} | الصف: ${activeUser.grade_level || 'عام'}`;
+
+            const nav = document.getElementById('portalNavPills');
+            nav.innerHTML = '';
+
+            if (activeUser.role === 'admin' || canDo(activeUser, 'manage_staff') || canDo(activeUser, 'manage_branches')) {
+                nav.innerHTML += `<button class="pill-btn" onclick="openSubPanel('panel_admin', this)">🏢 الإدارة والفروع والموظفين</button>`;
+            }
+            nav.innerHTML += `<button class="pill-btn" onclick="openSubPanel('panel_academic', this)">📝 الدروس والاختبارات</button>`;
+            nav.innerHTML += `<button class="pill-btn" onclick="openSubPanel('panel_live', this)">🎥 الفصول والسبورة</button>`;
+            nav.innerHTML += `<button class="pill-btn" onclick="openSubPanel('panel_archive', this)">💬 التواصل والأرشيف</button>`;
+
