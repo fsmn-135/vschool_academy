@@ -689,4 +689,110 @@
             box.innerHTML = '';
             (data || []).forEach(ex => {
                 const fileBtn = ex.file_url ? `<a href="${ex.file_url}" target="_blank" class="btn-orange" style="display:inline-block; text-decoration:none; margin-top:6px;">📥 تحميل ورقة الاختبار</a>` : '';
+.trim()
+                });
+            }
+
+            const title = document.getElementById('exTitle').value.trim();
+            const db = getDB();
+            await db.from('exams').insert([{
+                teacher_id: activeUser.id,
+                subject: title,
+                grade_level: document.getElementById('exGrade').value.trim(),
+                classroom: 'عام',
+                title: title,
+                exam_mode: mode,
+                questions: questions,
+                file_url: fileUrl,
+                total_score: Number(document.getElementById('exScore').value),
+                max_attempts: Number(document.getElementById('exAttempts').value),
+                publish_at: new Date().toISOString(),
+                start_at: new Date(document.getElementById('exStart').value).toISOString(),
+                end_at: new Date(document.getElementById('exEnd').value).toISOString()
+            }]);
+
+            await recordActivity(activeUser, 'نشر اختبار جديد', mode === 'manual_file' ? 'file' : 'text', title, fileUrl);
+            alert('تم نشر الاختبار بنجاح ✓');
+            e.target.reset();
+            loadExamsList();
+        }
+
+        async function loadExamsList() {
+            const db = getDB();
+            if (!db) return;
+            const { data } = await db.from('exams').select('*').order('created_at', { ascending: false });
+            const box = document.getElementById('examsListContainer');
+            box.innerHTML = '';
+            (data || []).forEach(ex => {
+                const fileBtn = ex.file_url ? `<a href="${ex.file_url}" target="_blank" class="btn-orange" style="display:inline-block; text-decoration:none; margin-top:6px;">📥 تحميل ورقة الاختبار</a>` : '';
+                box.innerHTML += `<div style="border:1px solid #cbd5e1; padding:12px; border-radius:10px; margin-bottom:10px;">
+                    <strong>${ex.title}</strong> (${ex.grade_level}) — الدرجة: ${ex.total_score}<br>
+                    <small style="color:#64748b;">يغلق في: ${new Date(ex.end_at).toLocaleString('ar-EG')}</small><br>
+                    ${fileBtn}
+                </div>`;
+            });
+        }
+
+        function startLiveVideo() {
+            const room = document.getElementById('liveRoomName').value.trim() || 'VSchool_Live';
+            const container = document.getElementById('jitsiContainer');
+            container.style.display = 'block';
+            container.innerHTML = `<iframe src="https://jit.si{encodeURIComponent(room)}" allow="camera; microphone; fullscreen; display-capture" style="width:100%; height:100%; border:0;"></iframe>`;
+            recordActivity(activeUser, 'دخول فصل مباشر صوت/فيديو', 'video', `غرفة: ${room}`);
+        }
+
+        function initWhiteboard() {
+            const canvas = document.getElementById('whiteboardCanvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            canvas.width = canvas.offsetWidth || 320;
+            canvas.height = 280;
+            let drawing = false;
+
+            const getPos = (e) => {
+                const rect = canvas.getBoundingClientRect();
+                const cx = e.touches ? e.touches[0].clientX : e.clientX;
+                const cy = e.touches ? e.touches[0].clientY : e.clientY;
+                return { x: cx - rect.left, y: cy - rect.top };
+            };
+
+            canvas.addEventListener('mousedown', (e) => { drawing = true; const p = getPos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); });
+            canvas.addEventListener('mousemove', (e) => { if (!drawing) return; const p = getPos(e); ctx.lineTo(p.x, p.y); ctx.strokeStyle = '#165b73'; ctx.lineWidth = 3; ctx.stroke(); });
+            canvas.addEventListener('mouseup', () => drawing = false);
+            canvas.addEventListener('touchstart', (e) => { drawing = true; const p = getPos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); });
+            canvas.addEventListener('touchmove', (e) => { if (!drawing) return; e.preventDefault(); const p = getPos(e); ctx.lineTo(p.x, p.y); ctx.strokeStyle = '#165b73'; ctx.lineWidth = 3; ctx.stroke(); });
+            canvas.addEventListener('touchend', () => drawing = false);
+        }
+
+        function clearBoard() {
+            const canvas = document.getElementById('whiteboardCanvas');
+            canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
+        }
+
+        async function sendInternalMessage(e) {
+            e.preventDefault();
+            const body = document.getElementById('msgBody').value.trim();
+            const file = document.getElementById('msgMedia').files[0];
+            let url = null;
+            if (file) url = await uploadMediaAnyFormat(activeUser, file, 'messages', 'مرفق رسالة داخلية');
+            await recordActivity(activeUser, 'رسالة تواصل داخلي', url ? 'file' : 'text', body, url);
+            alert('تم الإرسال والحفظ في الأرشيف السحابي ✓');
+            e.target.reset();
+            loadArchiveList();
+        }
+
+        async function loadArchiveList() {
+            const db = getDB();
+            if (!db) return;
+            const { data } = await db.from('activity_logs').select('*').order('created_at', { ascending: false }).limit(30);
+            const tbody = document.getElementById('archiveRows');
+            tbody.innerHTML = '';
+            (data || []).forEach(r => {
+                const link = r.media_url ? `<a href="${r.media_url}" target="_blank" style="color:#0f766e; font-weight:700;">📎 فتح</a>` : '-';
+                tbody.innerHTML += `<tr><td>${r.user_name}</td><td>${r.action_type}<br><small>${r.details || ''}</small></td><td>${link}</td><td>${r.hijri_date}<br>${r.action_time}</td></tr>`;
+            });
+        }
+    </script>
+</body>
+</html>
 
