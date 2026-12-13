@@ -418,3 +418,171 @@
                 el.textContent = (isEn && translations[original]) ? translations[original] : original;
             });
         }
+        async function authenticateUser(e) {
+            e.preventDefault();
+            const u = document.getElementById('authUser').value.trim();
+            const p = document.getElementById('authPass').value.trim();
+            const msg = document.getElementById('authMsg');
+            
+            msg.style.display = 'block';
+            msg.style.background = '#e2e8f0';
+            msg.style.color = '#1e293b';
+            msg.textContent = activeLang === 'en' ? 'Connecting to cloud...' : 'جاري الاتصال بالسحابة...';
+
+            if (typeof getDB !== 'function') {
+                msg.style.background = '#fee2e2'; msg.style.color = '#b91c1c';
+                msg.textContent = 'خطأ: ملف core.js غير متصل.';
+                return;
+            }
+
+            const db = getDB();
+            if (!db) {
+                msg.style.background = '#fee2e2'; msg.style.color = '#b91c1c';
+                msg.textContent = 'يرجى وضع مفاتيح Supabase في ملف core.js أولاً.';
+                return;
+            }
+
+            try {
+                const { data, error } = await db.from('users').select('*')
+                    .or(`first_name.eq.${u},phone.eq.${u},whatsapp.eq.${u}`).maybeSingle();
+
+                if (error) throw new Error(error.message);
+                if (!data || data.password !== p) {
+                    throw new Error(activeLang === 'en' ? 'Invalid credentials.' : 'اسم المستخدم أو كلمة المرور غير صحيحة.');
+                }
+
+                activeUser = data;
+                localStorage.setItem('vs_active_user', JSON.stringify(data));
+                msg.style.background = '#dcfce7'; msg.style.color = '#15803d';
+                msg.textContent = activeLang === 'en' ? 'Success! Entering...' : 'تم الدخول بنجاح! جاري فتح البوابة...';
+
+                await setOnlineStatus(data.id, true);
+                await recordActivity(data, 'تسجيل دخول للمنصة', 'system', 'تم الدخول بنجاح');
+                setTimeout(() => enterPortal(), 400);
+            } catch (err) {
+                msg.style.background = '#fee2e2'; msg.style.color = '#b91c1c';
+                msg.textContent = err.message;
+            }
+        }
+
+        function enterPortal() {
+            document.getElementById('publicView').classList.remove('active');
+            document.getElementById('portalView').classList.add('active');
+            document.getElementById('globalLiveClock').style.display = 'block';
+            if (typeof initClock === 'function') initClock('globalLiveClock');
+
+            document.getElementById('portalUserName').textContent = activeUser.full_name;
+            document.getElementById('portalUserRole').textContent = `الصفة: ${activeUser.role} | الصف: ${activeUser.grade_level || 'عام'}`;
+
+            const nav = document.getElementById('portalNavPills');
+            nav.innerHTML = '';
+
+            if (activeUser.role === 'admin' || canDo(activeUser, 'manage_staff') || canDo(activeUser, 'manage_branches')) {
+                nav.innerHTML += `<button type="button" class="pill-btn" onclick="openSubPanel('panel_admin', this)">🏢 الإدارة والفروع والموظفين</button>`;
+            }
+            nav.innerHTML += `<button type="button" class="pill-btn" onclick="openSubPanel('panel_academic', this)">📝 الدروس والاختبارات</button>`;
+            nav.innerHTML += `<button type="button" class="pill-btn" onclick="openSubPanel('panel_live', this)">🎥 الفصول والسبورة</button>`;
+            nav.innerHTML += `<button type="button" class="pill-btn" onclick="openSubPanel('panel_archive', this)">💬 التواصل والأرشيف</button>`;
+
+            if (canDo(activeUser, 'manage_exams') || activeUser.role === 'teacher') {
+                document.getElementById('teacherExamCreator').style.display = 'block';
+            }
+
+            if (nav.firstChild) nav.firstChild.click();
+            if (activeLang === 'en') applyLanguage('en');
+            loadExamsList();
+            loadArchiveList();
+            initWhiteboard();
+        }
+
+        function openSubPanel(panelId, btn) {
+            document.querySelectorAll('.sub-panel').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.pill-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(panelId).classList.add('active');
+            if (btn) btn.classList.add('active');
+        }
+
+        function openSettingsPanel() {
+            if (!activeUser) return;
+            openSubPanel('panel_settings', null);
+            document.getElementById('setFullName').value = activeUser.full_name || '';
+            document.getElementById('setPhone').value = activeUser.phone || '';
+            document.getElementById('setPassword').value = activeUser.password || '';
+            document.getElementById('setLangPref').value = activeLang;
+        }
+
+        async function updateMySettings(e) {
+            e.preventDefault();
+            const db = getDB();
+            if (!db || !activeUser) return;
+            const updatedData = {
+                full_name: document.getElementById('setFullName').value.trim(),
+                phone: document.getElementById('setPhone').value.trim(),
+                whatsapp: document.getElementById('setPhone').value.trim(),
+                password: document.getElementById('setPassword').value.trim()
+            };
+            const { error } = await db.from('users').update(updatedData).eq('id', activeUser.id);
+            if (error) return alert(error.message);
+
+            activeUser = { ...activeUser, ...updatedData };
+            localStorage.setItem('vs_active_user', JSON.stringify(activeUser));
+            document.getElementById('portalUserName').textContent = activeUser.full_name;
+            await recordActivity(activeUser, 'تحديث الإعدادات الشخصية', 'system', 'تحديث البيانات');
+            alert(activeLang === 'en' ? 'Settings saved ✓' : 'تم حفظ إعداداتك بنجاح ✓');
+        }
+
+        async function logoutUser() {
+            if (activeUser) {
+                await setOnlineStatus(activeUser.id, false);
+                await recordActivity(activeUser, 'تسجيل خروج', 'system', 'خروج آمن');
+            }
+            localStorage.removeItem('vs_active_user');
+            location.reload();
+        }
+
+        async function createBranch(e) {
+            e.preventDefault();
+            if (!canDo(activeUser, 'manage_branches')) return alert('لا تملك صلاحية إدارة الفروع.');
+            const db = getDB();
+            const name = document.getElementById('bName').value.trim();
+            await db.from('branches').insert([{
+                name: name,
+                section: document.getElementById('bSection').value,
+                semester: document.getElementById('bSemester').value
+            }]);
+            await recordActivity(activeUser, 'إنشاء فرع جديد', 'text', `الفرع: ${name}`);
+            alert('تم حفظ الفرع بنجاح ✓');
+            e.target.reset();
+        }
+
+        async function createAccount(e) {
+            e.preventDefault();
+            if (!canDo(activeUser, 'manage_staff')) return alert('لا تملك صلاحية إضافة المستخدمين.');
+            const perms = {
+                grant_perms: document.getElementById('pm_grant').checked,
+                manage_branches: document.getElementById('pm_branches').checked,
+                manage_staff: document.getElementById('pm_staff').checked,
+                manage_schedules: document.getElementById('pm_schedule').checked,
+                manage_lessons: document.getElementById('pm_lessons').checked,
+                manage_exams: document.getElementById('pm_exams').checked,
+                live_class: document.getElementById('pm_live').checked,
+                manage_finance: document.getElementById('pm_finance').checked,
+                export_backup: document.getElementById('pm_backup').checked
+            };
+            const full = document.getElementById('accFull').value.trim();
+            const db = getDB();
+            const { error } = await db.from('users').insert([{
+                full_name: full,
+                first_name: document.getElementById('accFirst').value.trim(),
+                phone: document.getElementById('accPhone').value.trim(),
+                whatsapp: document.getElementById('accPhone').value.trim(),
+                password: document.getElementById('accPass').value.trim(),
+                role: document.getElementById('accRole').value,
+                grade_level: document.getElementById('accGrade').value.trim(),
+                permissions: perms
+            }]);
+            if (error) return alert(error.message);
+            await recordActivity(activeUser, 'إضافة مستخدم', 'text', `تم إضافة: ${full}`);
+            alert('تم حفظ الحساب وصلاحياته ✓');
+            e.target.reset();
+        }
