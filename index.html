@@ -312,3 +312,109 @@
             برمجة وتطوير: <span style="color: #ffffff; letter-spacing: 0.5px;">Fawaz ALamrani</span>
         </div>
     </footer>
+    <script>
+        let activeUser = null;
+        let activeLang = localStorage.getItem('vs_lang') || 'ar';
+
+        const translations = {
+            "أكاديمية فيرتشوال سكول | V-School": "V-School Academy",
+            "منصة تعليمية متكاملة (القسم العربي & القسم الإنجليزي)": "Integrated Educational Platform (Arabic & English Sections)",
+            "كيف تعمل منصة V-School؟": "How V-School Works?",
+            "بيئة تعليمية سحابية متكاملة تشمل فصولاً مباشرة بالصوت والصورة، سبورة تفاعلية، دروساً واختبارات آلية ويدوية، ومتابعة دقيقة للحضور والدرجات.": "An integrated cloud learning environment with live audio/video classes, interactive whiteboard, automated & manual exams, and accurate tracking.",
+            "تسجيل الدخول": "Login",
+            "حفظ تلقائي ✓": "Auto-Saved ✓",
+            "اسم المستخدم (الاسم الأول / رقم الهاتف / واتساب):": "Username (First Name / Phone / WhatsApp):",
+            "كلمة المرور الدائمة:": "Permanent Password:",
+            "احجز الآن": "Book Now",
+            "التواصل": "Contact",
+            "الاستفسار": "Inquiry",
+            "الآراء": "Reviews",
+            "خروج آمن": "Logout",
+            "⚙️ الإعدادات": "⚙️ Settings",
+            "🏢 الإدارة والفروع والموظفين": "🏢 Admin, Branches & Staff",
+            "📝 الدروس والاختبارات": "📝 Lessons & Exams",
+            "🎥 الفصول والسبورة": "🎥 Live Classes & Board",
+            "💬 التواصل والأرشيف": "💬 Messages & Archive",
+            "🏢 إدارة الفروع والأقسام والفصول الدراسية": "🏢 Branches & Academic Terms",
+            "اسم الفرع:": "Branch Name:",
+            "القسم التعليمي:": "Educational Section:",
+            "الفصل الدراسي:": "Academic Semester:",
+            "حفظ الفرع ✓": "Save Branch ✓",
+            "👥 قسم الموظفين والإداريين والمستخدمين والصلاحيات": "👥 Staff, Admins & Permissions",
+            "الاسم الكامل:": "Full Name:",
+            "اسم الدخول (الاسم الأول):": "Login Username:",
+            "الهاتف / واتساب:": "Phone / WhatsApp:",
+            "الصفة الوظيفية:": "Role:",
+            "الصف والشعبة (للطلاب والمعلمين):": "Grade & Classroom:",
+            "إنشاء الحساب وحفظ الصلاحيات ✓": "Create Account ✓",
+            "📝 إعداد اختبار (آلي أو يدوي مرفوع بكل الصيغ)": "📝 Create Exam (Auto or Manual)",
+            "عنوان الاختبار والمادة:": "Exam Title & Subject:",
+            "نوع الاختبار:": "Exam Type:",
+            "الدرجة الكلية:": "Total Score:",
+            "عدد محاولات الحل المسموحة:": "Allowed Attempts:",
+            "وقت بدء الاختبار:": "Start Time:",
+            "وقت انتهاء وإغلاق الاختبار تلقائياً:": "End Time:",
+            "نشر الاختبار وتفعيل الرقابة الآلية ✓": "Publish Exam ✓",
+            "📚 الدروس والاختبارات المتاحة وإرسال الحلول": "📚 Available Lessons & Exams",
+            "🎥 الفصول التفاعلية المباشرة (صوت / فيديو)": "🎥 Live Classes (Audio / Video)",
+            "بدء / دخول الفصل المباشر (صوت وصورة)": "Join Live Class",
+            "🎨 السبورة التفاعلية المباشرة": "🎨 Interactive Whiteboard",
+            "مسح السبورة": "Clear Board",
+            "💬 التواصل الداخلي وحفظ الوسائط (كتابي / صور / صوت / فيديو)": "💬 Internal Messaging & Archive",
+            "إرسال وحفظ في الأرشيف السحابي ✓": "Send & Save ✓",
+            "🗄️ سجل الرقابة والأرشيف الشامل": "🗄️ Audit Log & Archive",
+            "⚙️ إعدادات الحساب الشخصي": "⚙️ Account Settings",
+            "الاسم الكامل (للعرض):": "Full Name:",
+            "رقم الهاتف / واتساب:": "Phone / WhatsApp:",
+            "كلمة المرور الدائمة الجديدة:": "New Password:",
+            "لغة الواجهة المفضلة:": "Preferred Language:",
+            "حفظ التعديلات في السحابة ✓": "Save Changes ✓",
+            "جميع الحقوق محفوظة © 2026 أكاديمية فيرتشوال سكول | V-School": "All Rights Reserved © 2026 V-School Academy"
+        };
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const draft = localStorage.getItem('vs_draft');
+            if (draft && document.getElementById('authUser')) document.getElementById('authUser').value = draft;
+            if (activeLang === 'en') applyLanguage('en');
+
+            const savedSession = localStorage.getItem('vs_active_user');
+            if (savedSession) {
+                try {
+                    activeUser = JSON.parse(savedSession);
+                    enterPortal();
+                } catch (e) { localStorage.removeItem('vs_active_user'); }
+            }
+        });
+
+        function toggleGlobalLanguage() {
+            applyLanguage(activeLang === 'ar' ? 'en' : 'ar');
+        }
+
+        function applyLanguage(lang) {
+            activeLang = lang;
+            localStorage.setItem('vs_lang', lang);
+            const isEn = lang === 'en';
+            document.documentElement.setAttribute('dir', isEn ? 'ltr' : 'rtl');
+            document.documentElement.setAttribute('lang', isEn ? 'en' : 'ar');
+
+            const ticker = document.querySelector('.ticker-content');
+            if (ticker) {
+                ticker.textContent = isEn
+                    ? 'Welcome to V-School Academy — Integrated Cloud Educational Platform (Arabic & English Sections)'
+                    : 'مرحباً بكم في أكاديمية فيرتشوال سكول V-School — منصة تعليمية سحابية متكاملة (القسم العربي & القسم الإنجليزي)';
+            }
+
+            const devCredit = document.getElementById('devCreditText');
+            if (devCredit) {
+                devCredit.innerHTML = isEn
+                    ? 'Designed & Developed by: <span style="color: #ffffff; letter-spacing: 0.5px;">Fawaz ALamrani</span>'
+                    : 'برمجة وتطوير: <span style="color: #ffffff; letter-spacing: 0.5px;">Fawaz ALamrani</span>';
+            }
+
+            document.querySelectorAll('h1, h2, h3, label, button, p, div#footerRights').forEach(el => {
+                if (el.children.length > 0 && el.tagName !== 'LABEL') return;
+                const original = el.getAttribute('data-ar') || el.textContent.trim();
+                if (!el.getAttribute('data-ar')) el.setAttribute('data-ar', original);
+                el.textContent = (isEn && translations[original]) ? translations[original] : original;
+            });
+        }
