@@ -1,5 +1,5 @@
 // 1. مفاتيح الربط السحابي (ضع بيانات مشروعك في Supabase هنا)
-const SUPABASE_URL = 'https://dvxronjpjnhynipqxtih.supabase.co/rest/v1/';
+const SUPABASE_URL = 'https://dvxronjpjnhynipqxtih.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_5H3cfu2Mq1ZPQ87HybAcWA_bVDW3ove';
 let dbClient = null;
 
