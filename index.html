@@ -194,3 +194,21 @@
             <button class="action-btn" style="width:100%; margin-top:16px;" onclick="document.getElementById('policyModal').style.display='none'">إغلاق</button>
         </div>
     </div>
+    <script src="https://jsdelivr.net"></script>
+    <script src="core.js"></script>
+    <script>
+        const dbClient = window.supabaseClient || window.db || (typeof supabase !== 'undefined' && typeof SUPABASE_URL !== 'undefined' ? supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null);
+        let currentLang = 'ar';
+        let currentReqType = 'inquiry';
+        let settingsData = null;
+
+        const defaultSections = [
+            { icon: '🏫', title_ar: '1. نبذة عن الأكاديمية ورسالتها', title_en: '1. About V-School Academy', content_ar: 'أكاديمية فيرتشوال سكول (V-School) بيئة تعليمية سحابية متكاملة تهدف إلى تقديم تعليم تفاعلي عالي الجودة يجمع بين الأصالة والتقنيات الحديثة.', content_en: 'V-School Academy is an integrated cloud learning platform delivering high-quality interactive education.' },
+            { icon: '📚', title_ar: '2. الأقسام والمراحل التعليمية', title_en: '2. Academic Stages & Sections', content_ar: 'تشمل الأكاديمية القسم العربي والقسم الإنجليزي لمختلف المراحل والصفوف الدراسية، وفق خطط تعليمية معتمدة.', content_en: 'Includes Arabic and English sections across all educational stages and grades.' },
+            { icon: '✨', title_ar: '3. مميزات وخدمات الأكاديمية', title_en: '3. Academy Features & Services', content_ar: 'فصول مباشرة بالصوت والصورة، سبورة تفاعلية ذكية، دروس مسجلة، اختبارات إلكترونية آلية ويدوية، واجبات، ومتابعة دقيقة للحضور والدرجات.', content_en: 'Live audio/video classes, interactive whiteboard, recorded lessons, e-exams, and attendance tracking.' },
+            { icon: '🎁', title_ar: '4. الدورات والبرامج (المجانية والمدفوعة)', title_en: '4. Free & Paid Programs', content_ar: 'تقدم الأكاديمية باقة من الدروس التأسيسية والمراجعات المجانية للجميع، إلى جانب البرامج الدراسية المتكاملة والاشتراكات الفصلية.', content_en: 'We offer free foundational courses alongside comprehensive paid term subscriptions.' },
+            { icon: '📢', title_ar: '5. آخر الأخبار والإعلانات', title_en: '5. Latest News & Announcements', content_ar: 'باب التسجيل مفتوح الآن للفصل الدراسي الجديد 2026 في القسمين العربي والإنجليزي.', content_en: 'Registration is now open for the 2026 academic term in both Arabic and English sections.' },
+            { icon: '👨‍🏫', title_ar: '6. المعلمون والكوادر التعليمية', title_en: '6. Teachers & Academic Staff', content_ar: 'نخبة من المعلمين المتخصصين ذوي الخبرة التربوية والتقنية في إدارة الفصول التفاعلية عن بُعد.', content_en: 'A select team of specialized educators experienced in interactive remote teaching.' },
+            { icon: '🏆', title_ar: '7. معرض الصور والفيديو والإنجازات', title_en: '7. Gallery, Achievements & Partners', content_ar: 'نماذج من الفصول التفاعلية، إنجازات طلابنا المتفوقين، وشراكاتنا التعليمية المعتمدة.', content_en: 'Highlights of our interactive classes, student achievements, and accredited partners.' },
+            { icon: '❓', title_ar: '8. الأسئلة الشائعة', title_en: '8. Frequently Asked Questions', content_ar: '• كيف أنضم للأكاديمية؟ اضغط على زر (احجز الآن) وسيتواصل معك فريق القبول.\n• كيف أدخل لحسابي؟ يتم الدخول حصراً عبر متصفح V-School الآمن لحماية الطلاب والاختبارات.', content_en: '• How to join? Click (Book Now) and our admissions team will contact you.\n• How to login? Exclusively via the secure V-School Browser.' }
+        ];
