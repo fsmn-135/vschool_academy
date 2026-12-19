@@ -345,3 +345,127 @@
         <div style="font-weight:700; color:var(--text-dark);">جميع الحقوق محفوظة © 2026 أكاديمية فيرتشوال سكول | V-School</div>
         <div style="font-weight:700; color:var(--primary-green);">برمجة وتطوير: Fawaz ALamrani</div>
     </footer>
+    <script src="https://jsdelivr.net"></script>
+    <script src="core.js"></script>
+    <script>
+        let currentUser = null;
+
+        function checkBrowserSecurity() {
+            const isVSchoolApp = navigator.userAgent.includes('VSchoolBrowser');
+            const isDevMode = new URLSearchParams(window.location.search).get('dev') === '1';
+            if (!isVSchoolApp && !isDevMode) {
+                document.getElementById('browserGuardScreen').style.display = 'flex';
+                document.getElementById('loginView').classList.remove('active');
+            }
+        }
+
+        async function handleLogin(e) {
+            e.preventDefault();
+            const userInp = document.getElementById('loginUser').value.trim();
+            const passInp = document.getElementById('loginPass').value.trim();
+            const msgBox = document.getElementById('loginMsg');
+            const db = (typeof getDB === 'function') ? getDB() : null;
+
+            if (!db) {
+                msgBox.innerText = 'جاري الاتصال بالسحابة، أعد المحاولة...';
+                msgBox.style.display = 'block';
+                return;
+            }
+
+            const { data, error } = await db.from('users')
+                .select('*')
+                .or(`first_name.eq.${userInp},phone.eq.${userInp}`)
+                .eq('password', passInp)
+                .single();
+
+            if (error || !data) {
+                msgBox.innerText = '❌ اسم المستخدم أو كلمة المرور غير صحيحة.';
+                msgBox.style.display = 'block';
+                if (typeof recordActivity === 'function') {
+                    await recordActivity({ id: null, full_name: userInp, role: 'unknown' }, 'محاولة دخول فاشلة', 'security', 'بيانات خاطئة');
+                }
+                return;
+            }
+
+            currentUser = data;
+            if (typeof setOnlineStatus === 'function') await setOnlineStatus(currentUser.id, true);
+            if (typeof recordActivity === 'function') await recordActivity(currentUser, 'تسجيل دخول آمن', 'auth', 'دخول للمنصة');
+
+            document.getElementById('loginView').classList.remove('active');
+            document.getElementById('portalView').classList.add('active');
+            document.getElementById('userDisplayName').innerText = currentUser.full_name || currentUser.first_name;
+            document.getElementById('userRoleBadge').innerText = translateRole(currentUser.role);
+            buildModulesByRole();
+        }
+
+        function translateRole(role) {
+            const roles = { admin: 'مدير المنصة المركزي', supervisor: 'مشرف تربوي', teacher: 'معلم', student: 'طالب', parent: 'ولي أمر', staff: 'موظف إداري' };
+            return roles[role] || role;
+        }
+
+        function buildModulesByRole() {
+            const menu = document.getElementById('modulesMenu');
+            const role = currentUser.role;
+            let items = [];
+
+            if (role === 'admin') {
+                items = [
+                    { id: 'mod_landing', label: '1. إدارة الواجهة العامة' },
+                    { id: 'mod_requests', label: '2. طلبات الزوار والحجز' },
+                    { id: 'mod_branches', label: '3. الفروع والأقسام' },
+                    { id: 'mod_users', label: '4. المستخدمون والصلاحيات' },
+                    { id: 'mod_schedule', label: '5. الجداول الدراسية' },
+                    { id: 'mod_academic', label: '6. الدروس والاختبارات' },
+                    { id: 'mod_academic', label: '7. الشهادات والتقييم' },
+                    { id: 'mod_live', label: '8. الفصول المباشرة' },
+                    { id: 'mod_live', label: '9. السبورة التفاعلية' },
+                    { id: 'mod_attendance', label: '10. الحضور والغياب' },
+                    { id: 'mod_finance', label: '11. الشؤون المالية' },
+                    { id: 'mod_security', label: '12. التواصل والأرشيف' },
+                    { id: 'mod_security', label: '13. التقارير والإحصاء' },
+                    { id: 'mod_landing', label: '14. سياسات المتصفح' },
+                    { id: 'mod_security', label: '15. النسخ الاحتياطي' }
+                ];
+            } else if (role === 'teacher' || role === 'supervisor') {
+                items = [
+                    { id: 'mod_schedule', label: '📅 الجدول الدراسي' },
+                    { id: 'mod_academic', label: '📚 الدروس والاختبارات' },
+                    { id: 'mod_live', label: '🎥 الفصول المباشرة والسبورة' },
+                    { id: 'mod_attendance', label: '📋 رصد الحضور' }
+                ];
+            } else {
+                document.getElementById('examCreatorBox').style.display = 'none';
+                document.getElementById('scheduleFormBox').style.display = 'none';
+                items = [
+                    { id: 'mod_schedule', label: '📅 جدولي الدراسي' },
+                    { id: 'mod_academic', label: '📚 دروسي واختباراتي' },
+                    { id: 'mod_live', label: '🎥 دخول الفصل المباشر' }
+                ];
+            }
+
+            menu.innerHTML = items.map((item, i) => `
+                <button type="button" class="mod-btn ${i === 0 ? 'active' : ''}" onclick="switchModule('${item.id}', this)">
+                    ${item.label}
+                </button>
+            `).join('');
+
+            if (items.length > 0) switchModule(items[0].id, menu.children[0]);
+        }
+
+        function switchModule(panelId, btnEl) {
+            document.querySelectorAll('.sub-panel').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.mod-btn').forEach(b => b.classList.remove('active'));
+            const target = document.getElementById(panelId);
+            if (target) target.classList.add('active');
+            if (btnEl) btnEl.classList.add('active');
+
+            if (panelId === 'mod_landing') loadAdminLandingSettings();
+            if (panelId === 'mod_requests') loadPublicRequests();
+            if (panelId === 'mod_branches') loadBranches();
+            if (panelId === 'mod_users') loadUsers();
+            if (panelId === 'mod_schedule') loadSchedules();
+            if (panelId === 'mod_academic') loadAcademicContent();
+            if (panelId === 'mod_attendance') loadAttendance();
+            if (panelId === 'mod_finance') loadFinance();
+            if (panelId === 'mod_security') loadSecurityLogs();
+        }
