@@ -108,3 +108,89 @@
         .modal-actions { display: flex; gap: 10px; margin-top: 12px; }
     </style>
 </head>
+<body>
+    <div class="news-ticker">
+        <div class="ticker-content" id="tickerText">
+            مرحباً بكم في أكاديمية فيرتشوال سكول | V-School — بيئة تعليمية سحابية متكاملة (القسم العربي & القسم الإنجليزي)
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="top-bar">
+            <span class="sections-badge" id="topTag">القسم العربي & القسم الإنجليزي</span>
+            <button class="lang-btn" onclick="toggleLanguage()" id="langBtn">English / عربي</button>
+        </div>
+
+        <div class="hero-card">
+            <div class="logo-box">🎓</div>
+            <h1 class="hero-title" id="academyTitle">أكاديمية فيرتشوال سكول | V-School</h1>
+            <p class="hero-sub" id="academySub">منصة تعليمية متكاملة (القسم العربي & القسم الإنجليزي)</p>
+            <a href="#sectionsWrapper" class="discover-btn" id="discoverBtn">اكتشف الأكاديمية</a>
+        </div>
+
+        <div class="quick-actions">
+            <button class="action-btn highlight" onclick="openModal('booking')" id="btnBook">📅 احجز الآن</button>
+            <button class="action-btn" onclick="openModal('inquiry')" id="btnInq">❓ الاستفسار</button>
+            <button class="action-btn" onclick="openContact()" id="btnContact">📞 التواصل</button>
+            <button class="action-btn" onclick="scrollToReviews()" id="btnReviews">⭐ آراء المستفيدين</button>
+        </div>
+
+        <div class="gateway-card">
+            <span class="gateway-badge" id="gwBadge">🔒 بيئة تعليمية محمية</span>
+            <h3 style="font-size: 1.15rem; margin-bottom: 6px; color: var(--text-dark);" id="gwTitle">بوابة الدخول إلى الأكاديمية</h3>
+            <p style="font-size: 0.88rem; color: var(--text-muted);" id="gwDesc">
+                للمستخدمين المعتمدين فقط (الطلاب، المعلمين، الإدارة، وأولياء الأمور). يتم الدخول حصراً عبر متصفح أكاديمية V-School المعتمد.
+            </p>
+            <button class="gateway-btn" onclick="launchAcademyBrowser()" id="gwBtn">
+                🚀 الدخول إلى الأكاديمية (متصفح V-School)
+            </button>
+            <a class="download-link" onclick="showBrowserInstallInfo()" id="downloadBrowserLink">تثبيت متصفح الأكاديمية الخفيف</a>
+        </div>
+
+        <div class="sections-wrapper" id="sectionsWrapper"></div>
+
+        <div class="reviews-box" id="reviewsSection">
+            <h3 style="color: var(--primary-blue); font-size: 1.1rem;" id="reviewsTitle">⭐ آراء المستفيدين وأولياء الأمور</h3>
+            <div id="reviewsList">
+                <div class="review-card">
+                    <strong>ولي أمر طالب — القسم الإنجليزي:</strong>
+                    <p style="color: var(--text-muted); margin-top: 4px;">منصة منظمة وسريعة جداً، ومتابعة الحضور والاختبارات الإلكترونية تمنحنا اطمئناناً كاملاً.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <div class="footer-links">
+            <a onclick="showPolicyModal('privacy')" id="linkPrivacy">سياسة الخصوصية</a> |
+            <a onclick="showPolicyModal('terms')" id="linkTerms">شروط الاستخدام</a> |
+            <a onclick="openContact()" id="linkContact">التواصل</a>
+        </div>
+        <p class="copyright-text" id="copyrightText">جميع الحقوق محفوظة © 2026 أكاديمية فيرتشوال سكول | V-School</p>
+        <p class="dev-credit">برمجة وتطوير: Fawaz ALamrani</p>
+    </footer>
+
+    <div class="modal" id="requestModal">
+        <div class="modal-content">
+            <h3 id="modalTitle" style="margin-bottom: 12px; color: var(--primary-blue);">طلب انضمام / استفسار</h3>
+            <input type="text" id="reqName" class="form-input" placeholder="الاسم الكامل">
+            <input type="tel" id="reqPhone" class="form-input" placeholder="رقم الهاتف / واتساب">
+            <select id="reqSection" class="form-input">
+                <option value="القسم العربي">القسم العربي</option>
+                <option value="القسم الإنجليزي">القسم الإنجليزي</option>
+            </select>
+            <textarea id="reqMsg" class="form-input" rows="3" placeholder="تفاصيل الطلب أو الاستفسار..."></textarea>
+            <div class="modal-actions">
+                <button class="gateway-btn" style="margin-top:0;" onclick="submitRequest()">إرسال الطلب</button>
+                <button class="action-btn" onclick="closeModal()">إغلاق</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="policyModal">
+        <div class="modal-content">
+            <h3 id="policyTitle" style="margin-bottom: 10px; color: var(--primary-blue);">سياسة الخصوصية</h3>
+            <p id="policyBody" style="font-size: 0.92rem; color: var(--text-muted); line-height: 1.7;"></p>
+            <button class="action-btn" style="width:100%; margin-top:16px;" onclick="document.getElementById('policyModal').style.display='none'">إغلاق</button>
+        </div>
+    </div>
