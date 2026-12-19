@@ -663,5 +663,21 @@
                 ).join('');
             }
         }
+        function openLiveClass() {
+            const room = document.getElementById('roomInput').value.trim() || 'VSchool_Main_Class';
+            const box = document.getElementById('liveFrameBox');
+            box.style.display = 'block';
+            box.innerHTML = `<iframe src="https://jit.si{encodeURIComponent(room)}" allow="camera; microphone; fullscreen; display-capture" style="width:100%; height:100%; border:none;"></iframe>`;
+        }
+
+        const canvas = document.getElementById('whiteboardCanvas');
+        const ctx = canvas ? canvas.getContext('2d') : null;
+        let drawing = false;
+        if (canvas && ctx) {
+            canvas.addEventListener('pointerdown', e => { drawing = true; ctx.beginPath(); ctx.moveTo(e.offsetX, e.offsetY); });
+            canvas.addEventListener('pointermove', e => { if (!drawing) return; ctx.lineWidth = 3; ctx.strokeStyle = '#2563EB'; ctx.lineTo(e.offsetX, e.offsetY); ctx.stroke(); });
+            window.addEventListener('pointerup', () => drawing = false);
+        }
+        function clearWhiteboard() { if (ctx && canvas) ctx.clearRect(0, 0, canvas.width, canvas.height); }
 
         
