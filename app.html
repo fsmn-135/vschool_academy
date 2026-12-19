@@ -469,3 +469,169 @@
             if (panelId === 'mod_finance') loadFinance();
             if (panelId === 'mod_security') loadSecurityLogs();
         }
+        async function loadAdminLandingSettings() {
+            const db = getDB();
+            if (!db) return;
+            const { data } = await db.from('landing_settings').select('*').eq('id', 1).single();
+            if (data) {
+                document.getElementById('setAcNameAr').value = data.academy_name_ar || '';
+                document.getElementById('setAcNameEn').value = data.academy_name_en || '';
+                document.getElementById('setTickerAr').value = data.ticker_news_ar || '';
+                document.getElementById('setTickerEn').value = data.ticker_news_en || '';
+                document.getElementById('setWhatsapp').value = data.whatsapp_number || '';
+                document.getElementById('setBrowserWinUrl').value = data.download_url_windows || '';
+                document.getElementById('setBrowserAndUrl').value = data.download_url_android || '';
+            }
+        }
+
+        async function saveLandingSettings(e) {
+            e.preventDefault();
+            const db = getDB();
+            if (!db) return;
+            const payload = {
+                academy_name_ar: document.getElementById('setAcNameAr').value,
+                academy_name_en: document.getElementById('setAcNameEn').value,
+                ticker_news_ar: document.getElementById('setTickerAr').value,
+                ticker_news_en: document.getElementById('setTickerEn').value,
+                whatsapp_number: document.getElementById('setWhatsapp').value,
+                download_url_windows: document.getElementById('setBrowserWinUrl').value.trim(),
+                download_url_android: document.getElementById('setBrowserAndUrl').value.trim(),
+                updated_at: new Date().toISOString()
+            };
+            const { error } = await db.from('landing_settings').update(payload).eq('id', 1);
+            alert(error ? 'خطأ: ' + error.message : '✅ تم حفظ ونشر إعدادات الواجهة العامة بنجاح!');
+        }
+
+        async function saveLandingSection(e) {
+            e.preventDefault();
+            const db = getDB();
+            if (!db) return;
+            const payload = {
+                section_key: document.getElementById('secKey').value.trim(),
+                title_ar: document.getElementById('secTitleAr').value,
+                title_en: document.getElementById('secTitleEn').value,
+                content_ar: document.getElementById('secBodyAr').value,
+                content_en: document.getElementById('secBodyEn').value,
+                sort_order: parseInt(document.getElementById('secOrder').value) || 1,
+                is_visible: true, is_published: true
+            };
+            const { error } = await db.from('landing_sections').upsert(payload, { onConflict: 'section_key' });
+            alert(error ? 'خطأ: ' + error.message : '✅ تم حفظ ونشر القسم في الواجهة العامة!');
+        }
+
+        async function loadPublicRequests() {
+            const db = getDB();
+            const tbody = document.getElementById('publicRequestsTable');
+            if (!db) return;
+            const { data } = await db.from('public_requests').select('*').order('created_at', { ascending: false });
+            tbody.innerHTML = (!data || !data.length)
+                ? '<tr><td colspan="6">لا توجد طلبات واردة حالياً.</td></tr>'
+                : data.map(r => `<tr><td>${r.request_type === 'booking' ? '📅 حجز' : '❓ استفسار'}</td><td><strong>${r.full_name}</strong></td><td>${r.phone_whatsapp}</td><td>${r.section_interest || '-'}</td><td>${r.message || '-'}</td><td>${r.status}</td></tr>`).join('');
+        }
+
+        async function createBranch(e) {
+            e.preventDefault();
+            const db = getDB();
+            const { error } = await db.from('branches').insert([{
+                name: document.getElementById('brName').value,
+                section_type: document.getElementById('brSection').value,
+                semester: document.getElementById('brSemester').value
+            }]);
+            if (!error) { alert('✅ تم إضافة الفرع!'); loadBranches(); }
+        }
+
+        async function loadBranches() {
+            const db = getDB();
+            const { data } = await db.from('branches').select('*');
+            if (data) document.getElementById('branchesTable').innerHTML = data.map(b => `<tr><td>${b.name}</td><td>${b.section_type}</td><td>${b.semester}</td></tr>`).join('');
+        }
+
+        async function createNewUser(e) {
+            e.preventDefault();
+            const db = getDB();
+            const { error } = await db.from('users').insert([{
+                full_name: document.getElementById('uFull').value,
+                first_name: document.getElementById('uFirst').value,
+                phone: document.getElementById('uPhone').value,
+                password: document.getElementById('uPass').value,
+                role: document.getElementById('uRole').value,
+                grade_section: document.getElementById('uGrade').value
+            }]);
+            alert(error ? 'خطأ: ' + error.message : '✅ تم إنشاء الحساب بنجاح!');
+            if (!error) loadUsers();
+        }
+
+        async function loadUsers() {
+            const db = getDB();
+            const { data } = await db.from('users').select('*').order('created_at', { ascending: false });
+            if (data) document.getElementById('usersTable').innerHTML = data.map(u => `<tr><td>${u.full_name}</td><td>${u.first_name}</td><td>${translateRole(u.role)}</td><td>${u.grade_section || '-'}</td><td>${u.is_online ? '🟢 متصل' : '⚪ غير متصل'}</td></tr>`).join('');
+        }
+
+        async function createSchedule(e) {
+            e.preventDefault();
+            const db = getDB();
+            const { error } = await db.from('schedules').insert([{
+                grade_section: document.getElementById('schGrade').value,
+                day_of_week: document.getElementById('schDay').value,
+                subject_name: document.getElementById('schSub').value,
+                teacher_name: document.getElementById('schTeacher').value,
+                start_time: document.getElementById('schTime').value
+            }]);
+            if (!error) { alert('✅ تمت إضافة الحصة للجدول!'); loadSchedules(); }
+        }
+
+        async function loadSchedules() {
+            const db = getDB();
+            const { data } = await db.from('schedules').select('*');
+            if (data) document.getElementById('schedulesTable').innerHTML = data.map(s => `<tr><td>${s.grade_section}</td><td>${s.day_of_week}</td><td>${s.subject_name}</td><td>${s.teacher_name}</td><td>${s.start_time}</td></tr>`).join('');
+        }
+
+        async function createExamOrLesson(e) {
+            e.preventDefault();
+            const db = getDB();
+            const fileInput = document.getElementById('acFile');
+            let fileUrl = null;
+            if (fileInput.files.length > 0 && typeof uploadMediaAnyFormat === 'function') {
+                fileUrl = await uploadMediaAnyFormat(currentUser, fileInput.files[0], 'academic', 'رفع محتوى تعليمي');
+            }
+            const { error } = await db.from('exams_lessons').insert([{
+                item_type: document.getElementById('acType').value,
+                title: document.getElementById('acTitle').value,
+                grade_section: document.getElementById('acGrade').value,
+                total_score: parseInt(document.getElementById('acScore').value) || 100,
+                file_url: fileUrl,
+                created_by: currentUser.full_name
+            }]);
+            alert(error ? 'خطأ: ' + error.message : '✅ تم نشر المحتوى بنجاح!');
+            if (!error) loadAcademicContent();
+        }
+
+        async function loadAcademicContent() {
+            const db = getDB();
+            const { data } = await db.from('exams_lessons').select('*').order('created_at', { ascending: false });
+            if (data) document.getElementById('academicTable').innerHTML = data.map(item => `<tr><td>${item.item_type === 'exam' ? '📝 اختبار' : '📖 درس'}</td><td>${item.title}</td><td>${item.grade_section}</td><td>${item.total_score}</td><td>${item.file_url ? `<a href="${item.file_url}" target="_blank">فتح الملف 📎</a>` : '-'}</td></tr>`).join('');
+        }
+
+        function printOfficialCertificate() {
+            const sName = document.getElementById('certStudentName').value.trim() || currentUser.full_name;
+            const cName = document.getElementById('certCourseName').value.trim() || 'البرنامج التعليمي المتكامل';
+            const certId = 'VS-' + Math.floor(100000 + Math.random() * 900000);
+            const win = window.open('', '_blank');
+            win.document.write(`<html dir="rtl" lang="ar"><body style="font-family:Tajawal,sans-serif;text-align:center;padding:40px;"><div style="border:8px double #2563EB;padding:40px;border-radius:20px;max-width:800px;margin:auto;"><h2 style="color:#2563EB;">أكاديمية فيرتشوال سكول | V-School</h2><h1 style="margin:20px 0;">شهادة إتمام وتفوق</h1><p>تشهد إدارة الأكاديمية بأن الطالب/ة:</p><h2 style="color:#F97316;margin:15px 0;">${sName}</h2><p>قد أتم بنجاح متطلبات: <strong>${cName}</strong></p><p style="margin-top:30px;color:#64748b;">رقم التحقق: <strong>${certId}</strong> — التاريخ: ${new Date().toLocaleDateString('ar-EG')}</p></div><script>window.onload=()=>window.print();<\/script></body></html>`);
+            win.document.close();
+        }
+
+        async function recordAttendance(e) {
+            e.preventDefault();
+            const db = getDB();
+            const { error } = await db.from('attendance').insert([{
+                student_name: document.getElementById('attStudent').value,
+                grade_section: document.getElementById('attGrade').value,
+                status: document.getElementById('attStatus').value,
+                recorded_by: currentUser.full_name
+            }]);
+            if (!error) { alert('✅ تم تسجيل الحضور!'); loadAttendance(); }
+        }
+
+        async function loadAttendance() {
+            const db = getDB();
