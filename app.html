@@ -375,4 +375,139 @@
             if (panelId === 'mod_requests') loadPublicRequests();
             if (panelId === 'mod_security') loadSecurityLogs();
         }
+        // 4. إدارة إعدادات وأقسام الواجهة العامة من لوحة المدير
+        async function loadAdminLandingSettings() {
+            const db = getDB();
+            if (!db) return;
+            const { data } = await db.from('landing_settings').select('*').eq('id', 1).single();
+            if (data) {
+                document.getElementById('setAcNameAr').value = data.academy_name_ar || '';
+                document.getElementById('setAcNameEn').value = data.academy_name_en || '';
+                document.getElementById('setTickerAr').value = data.ticker_news_ar || '';
+                document.getElementById('setTickerEn').value = data.ticker_news_en || '';
+                document.getElementById('setWhatsapp').value = data.whatsapp_number || '';
+                document.getElementById('setBrowserUrl').value = data.browser_download_url || '';
+            }
+        }
+
+        async function saveLandingSettings(e) {
+            e.preventDefault();
+            const db = getDB();
+            if (!db) return;
+            const payload = {
+                academy_name_ar: document.getElementById('setAcNameAr').value,
+                academy_name_en: document.getElementById('setAcNameEn').value,
+                ticker_news_ar: document.getElementById('setTickerAr').value,
+                ticker_news_en: document.getElementById('setTickerEn').value,
+                whatsapp_number: document.getElementById('setWhatsapp').value,
+                browser_download_url: document.getElementById('setBrowserUrl').value,
+                updated_at: new Date().toISOString()
+            };
+            const { error } = await db.from('landing_settings').update(payload).eq('id', 1);
+            alert(error ? 'حدث خطأ أثناء الحفظ' : '✅ تم تحديث ونشر إعدادات الواجهة العامة بنجاح!');
+        }
+
+        async function saveLandingSection(e) {
+            e.preventDefault();
+            const db = getDB();
+            if (!db) return;
+            const payload = {
+                section_key: document.getElementById('secKey').value.trim(),
+                title_ar: document.getElementById('secTitleAr').value,
+                title_en: document.getElementById('secTitleEn').value,
+                content_ar: document.getElementById('secBodyAr').value,
+                content_en: document.getElementById('secBodyEn').value,
+                sort_order: parseInt(document.getElementById('secOrder').value) || 1,
+                is_visible: true, is_published: true
+            };
+            const { error } = await db.from('landing_sections').upsert(payload, { onConflict: 'section_key' });
+            alert(error ? 'خطأ: ' + error.message : '✅ تم حفظ القسم ونشره في الواجهة العامة!');
+        }
+
+        // 5. عرض طلبات الزوار والحجز
+        async function loadPublicRequests() {
+            const db = getDB();
+            const tbody = document.getElementById('publicRequestsTable');
+            if (!db) return;
+            const { data } = await db.from('public_requests').select('*').order('created_at', { ascending: false });
+            if (!data || data.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6">لا توجد طلبات واردة حالياً.</td></tr>';
+                return;
+            }
+            tbody.innerHTML = data.map(r => `
+                <tr>
+                    <td>${r.request_type === 'booking' ? '📅 حجز' : '❓ استفسار'}</td>
+                    <td><strong>${r.full_name}</strong></td>
+                    <td>${r.phone_whatsapp}</td>
+                    <td>${r.section_interest || '-'}</td>
+                    <td>${r.message || '-'}</td>
+                    <td>${r.status}</td>
+                </tr>`).join('');
+        }
+
+        // 6. إنشاء حسابات المستخدمين
+        async function createNewUser(e) {
+            e.preventDefault();
+            const db = getDB();
+            if (!db) return;
+            const newUser = {
+                full_name: document.getElementById('uFull').value,
+                first_name: document.getElementById('uFirst').value,
+                phone: document.getElementById('uPhone').value,
+                password: document.getElementById('uPass').value,
+                role: document.getElementById('uRole').value,
+                grade_section: document.getElementById('uGrade').value
+            };
+            const { error } = await db.from('users').insert([newUser]);
+            alert(error ? 'خطأ في إنشاء الحساب: ' + error.message : '✅ تم إنشاء الحساب وتفعيله بنجاح!');
+        }
+
+        // 7. الفصول المباشرة والسبورة التفاعلية
+        function openLiveClass() {
+            const room = document.getElementById('roomInput').value.trim() || 'VSchool_Main_Room';
+            const box = document.getElementById('liveFrameBox');
+            box.style.display = 'block';
+            box.innerHTML = `<iframe src="https://jit.si{encodeURIComponent(room)}" allow="camera; microphone; fullscreen; display-capture" style="width:100%; height:100%; border:none;"></iframe>`;
+        }
+
+        const canvas = document.getElementById('whiteboardCanvas');
+        const ctx = canvas ? canvas.getContext('2d') : null;
+        let drawing = false;
+        if (canvas && ctx) {
+            canvas.addEventListener('pointerdown', e => { drawing = true; ctx.beginPath(); ctx.moveTo(e.offsetX, e.offsetY); });
+            canvas.addEventListener('pointermove', e => { if (!drawing) return; ctx.lineWidth = 3; ctx.strokeStyle = '#2563EB'; ctx.lineTo(e.offsetX, e.offsetY); ctx.stroke(); });
+            window.addEventListener('pointerup', () => drawing = false);
+        }
+        function clearWhiteboard() { if (ctx && canvas) ctx.clearRect(0, 0, canvas.width, canvas.height); }
+
+        // 8. سجل الأمان والخروج الآمن
+        async function loadSecurityLogs() {
+            const db = getDB();
+            const tbody = document.getElementById('securityLogsTable');
+            if (!db) return;
+            const { data } = await db.from('activity_logs').select('*').order('id', { ascending: false }).limit(20);
+            if (data) {
+                tbody.innerHTML = data.map(l => `<tr><td>${l.user_name || '-'}</td><td>${l.action_type}</td><td>${l.details}</td><td>${l.action_time || ''}</td></tr>`).join('');
+            }
+        }
+
+        async function secureLogout() {
+            if (currentUser && typeof setOnlineStatus === 'function') await setOnlineStatus(currentUser.id, false);
+            currentUser = null;
+            location.reload();
+        }
+
+        function toggleLang() {
+            const isAr = document.documentElement.dir === 'rtl';
+            document.documentElement.dir = isAr ? 'ltr' : 'rtl';
+            document.documentElement.lang = isAr ? 'en' : 'ar';
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            checkBrowserSecurity();
+            if (typeof initClock === 'function') initClock('globalLiveClock');
+        });
+    </script>
+</body>
+</html>
 
