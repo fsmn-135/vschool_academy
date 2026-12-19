@@ -632,6 +632,36 @@
             }]);
             if (!error) { alert('✅ تم تسجيل الحضور!'); loadAttendance(); }
         }
-
         async function loadAttendance() {
             const db = getDB();
+            const { data } = await db.from('attendance').select('*').order('id', { ascending: false }).limit(30);
+            if (data) {
+                document.getElementById('attendanceTable').innerHTML = data.map(a => 
+                    `<tr><td>${a.student_name}</td><td>${a.grade_section}</td><td>${a.status}</td><td>${a.att_date}</td></tr>`
+                ).join('');
+            }
+        }
+
+        async function addFinanceRecord(e) {
+            e.preventDefault();
+            const db = getDB();
+            const { error } = await db.from('finance_records').insert([{
+                student_name: document.getElementById('finStudent').value,
+                record_type: document.getElementById('finType').value,
+                amount: parseFloat(document.getElementById('finAmount').value),
+                notes: document.getElementById('finNotes').value
+            }]);
+            if (!error) { alert('✅ تم حفظ العملية المالية!'); loadFinance(); }
+        }
+
+        async function loadFinance() {
+            const db = getDB();
+            const { data } = await db.from('finance_records').select('*').order('created_at', { ascending: false });
+            if (data) {
+                document.getElementById('financeTable').innerHTML = data.map(f => 
+                    `<tr><td>${f.student_name}</td><td>${f.record_type}</td><td>${f.amount}</td><td>${f.notes || '-'}</td></tr>`
+                ).join('');
+            }
+        }
+
+        
