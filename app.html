@@ -21,7 +21,6 @@
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Tajawal', sans-serif; }
         body { background: var(--bg-main); min-height: 100vh; color: var(--text-dark); display: flex; flex-direction: column; align-items: center; }
 
-        /* درع حماية متصفح الأكاديمية */
         #browserGuardScreen {
             display: none; position: fixed; inset: 0; background: var(--bg-main); z-index: 9999;
             flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px;
@@ -36,11 +35,11 @@
         .view-section { width: 100%; display: none; flex-direction: column; align-items: center; flex: 1; }
         .view-section.active { display: flex; }
         .container { width: 100%; max-width: 480px; padding: 24px 16px; display: flex; flex-direction: column; align-items: center; }
-        .container-wide { max-width: 1100px; }
+        .container-wide { max-width: 1120px; }
 
-        .white-card { width: 100%; background: var(--card-bg); border: 1px solid var(--border-light); border-radius: 20px; padding: 22px; box-shadow: 0 4px 18px rgba(0,0,0,0.03); margin-bottom: 16px; }
-        .btn-primary { width: 100%; background: var(--primary-blue); color: #fff; border: none; padding: 12px; border-radius: 12px; font-size: 15px; font-weight: 700; cursor: pointer; }
-        .btn-green { width: 100%; background: var(--primary-green); color: #fff; border: none; padding: 12px; border-radius: 12px; font-size: 15px; font-weight: 700; cursor: pointer; }
+        .white-card { width: 100%; background: var(--card-bg); border: 1px solid var(--border-light); border-radius: 20px; padding: 20px; box-shadow: 0 4px 18px rgba(0,0,0,0.03); margin-bottom: 16px; }
+        .btn-primary { width: 100%; background: var(--primary-blue); color: #fff; border: none; padding: 12px; border-radius: 12px; font-size: 14.5px; font-weight: 700; cursor: pointer; }
+        .btn-green { width: 100%; background: var(--primary-green); color: #fff; border: none; padding: 12px; border-radius: 12px; font-size: 14.5px; font-weight: 700; cursor: pointer; }
         .btn-orange { background: var(--accent-orange); color: #fff; border: none; padding: 8px 14px; border-radius: 10px; font-weight: 700; cursor: pointer; font-size: 12.5px; }
         .btn-danger { background: #dc2626; color: #fff; border: none; padding: 7px 14px; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 12px; }
 
@@ -50,17 +49,14 @@
         .form-group input:focus { border-color: var(--primary-blue); }
 
         .portal-header { width: 100%; background: #fff; border-bottom: 1px solid var(--border-light); padding: 12px 18px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
-        .admin-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(155px, 1fr)); gap: 8px; width: 100%; margin-bottom: 18px; }
-        .mod-btn { background: #fff; border: 1px solid var(--border-light); color: var(--text-dark); padding: 11px 8px; border-radius: 12px; font-weight: 700; cursor: pointer; font-size: 12px; text-align: center; transition: 0.2s; }
+        .admin-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; width: 100%; margin-bottom: 18px; }
+        .mod-btn { background: #fff; border: 1px solid var(--border-light); color: var(--text-dark); padding: 11px 6px; border-radius: 12px; font-weight: 700; cursor: pointer; font-size: 12px; text-align: center; transition: 0.2s; }
         .mod-btn.active { background: var(--primary-blue); color: #fff; border-color: var(--primary-blue); box-shadow: 0 4px 10px rgba(37,99,235,0.2); }
         .sub-panel { display: none; width: 100%; }
         .sub-panel.active { display: block; }
 
-        .perm-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; background: #f8fafc; padding: 10px; border-radius: 10px; border: 1px solid #e2e8f0; }
-        .perm-item { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; }
-        .perm-item input { width: auto; }
-
-        table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 12.5px; }
+        .table-wrap { width: 100%; overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 12.5px; min-width: 520px; }
         th, td { border: 1px solid #e2e8f0; padding: 8px; text-align: start; }
         th { background: var(--soft-blue); color: var(--primary-blue); }
         #whiteboardCanvas { width: 100%; height: 280px; background: #ffffff; border: 2px solid var(--primary-blue); border-radius: 12px; touch-action: none; cursor: crosshair; }
@@ -68,7 +64,6 @@
     </style>
 </head>
 <body>
-    <!-- درع الحماية الأمني -->
     <div id="browserGuardScreen">
         <div class="guard-card">
             <div style="font-size: 48px; margin-bottom: 10px;">🛡️</div>
@@ -86,7 +81,6 @@
     </div>
     <div class="clock-bar" id="globalLiveClock"></div>
 
-    <!-- قسم تسجيل الدخول (يظهر فقط داخل المتصفح المعتمد) -->
     <section id="loginView" class="view-section active">
         <div class="container">
             <div class="white-card" style="text-align:center;">
@@ -110,7 +104,6 @@
         </div>
     </section>
 
-    <!-- المنصة الداخلية ولوحة المدير (15 وحدة متكاملة) -->
     <section id="portalView" class="view-section">
         <div class="portal-header">
             <div>
@@ -123,391 +116,4 @@
         </div>
 
         <div class="container container-wide">
-            <!-- قائمة الوحدات الـ 15 لمدير المنصة (تتكيف تلقائياً حسب صلاحية كل مستخدم) -->
             <div class="admin-grid" id="modulesMenu"></div>
-            <!-- الوحدة 1: إدارة الواجهة العامة ومتصفح الأكاديمية (مدير المنصة فقط) -->
-            <div id="mod_landing" class="sub-panel">
-                <div class="white-card">
-                    <h3 style="color:var(--primary-blue); margin-bottom:12px;">🌐 التحكم الشامل بالواجهة العامة ومتصفح الأكاديمية</h3>
-                    <form onsubmit="saveLandingSettings(event)">
-                        <div class="form-group"><label>اسم الأكاديمية (عربي):</label><input type="text" id="setAcNameAr" required></div>
-                        <div class="form-group"><label>اسم الأكاديمية (إنجليزي):</label><input type="text" id="setAcNameEn" required></div>
-                        <div class="form-group"><label>الشريط الإعلاني المتحرك (عربي):</label><input type="text" id="setTickerAr" required></div>
-                        <div class="form-group"><label>الشريط الإعلاني المتحرك (إنجليزي):</label><input type="text" id="setTickerEn" required></div>
-                        <div class="form-group"><label>رقم واتساب للتواصل المباشر (مثال: 967770000000):</label><input type="text" id="setWhatsapp"></div>
-                        <div class="form-group"><label>رابط تحميل متصفح V-School الخفيف:</label><input type="text" id="setBrowserUrl" placeholder="https://..."></div>
-                        <div style="display:flex; gap:10px;">
-                            <button type="submit" class="btn-primary">حفظ ونشر التعديلات ✓</button>
-                            <a href="index.html" target="_blank" class="btn-orange" style="text-decoration:none; display:flex; align-items:center; justify-content:center; min-width:140px;">👁️ معاينة الواجهة</a>
-                        </div>
-                    </form>
-                </div>
-
-                <div class="white-card">
-                    <h3 style="color:var(--primary-blue); margin-bottom:12px;">📑 إدارة أقسام الواجهة العامة (إضافة / ترتيب / إخفاء)</h3>
-                    <form onsubmit="saveLandingSection(event)">
-                        <div class="form-group"><label>رمز القسم الفريد (مثال: about, stages, gallery):</label><input type="text" id="secKey" required></div>
-                        <div class="form-group"><label>عنوان القسم (عربي):</label><input type="text" id="secTitleAr" required></div>
-                        <div class="form-group"><label>عنوان القسم (إنجليزي):</label><input type="text" id="secTitleEn" required></div>
-                        <div class="form-group"><label>محتوى القسم (عربي):</label><textarea id="secBodyAr" rows="3" required></textarea></div>
-                        <div class="form-group"><label>محتوى القسم (إنجليزي):</label><textarea id="secBodyEn" rows="3" required></textarea></div>
-                        <div class="form-group"><label>ترتيب الظهور (رقم):</label><input type="number" id="secOrder" value="1" required></div>
-                        <button type="submit" class="btn-green">حفظ القسم في الواجهة العامة ✓</button>
-                    </form>
-                </div>
-            </div>
-
-            <!-- الوحدة 2: طلبات الانضمام والاستفسارات الواردة من الزوار -->
-            <div id="mod_requests" class="sub-panel">
-                <div class="white-card">
-                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-                        <h3 style="color:var(--primary-blue);">📩 طلبات الحجز والاستفسارات من الزوار</h3>
-                        <button type="button" class="btn-orange" onclick="loadPublicRequests()">تحديث القائمة 🔄</button>
-                    </div>
-                    <table>
-                        <thead><tr><th>النوع</th><th>الاسم</th><th>الهاتف/واتساب</th><th>القسم</th><th>التفاصيل</th><th>الحالة</th></tr></thead>
-                        <tbody id="publicRequestsTable"><tr><td colspan="6">جاري التحميل...</td></tr></tbody>
-                    </table>
-                </div>
-            </div>
-
-            <!-- الوحدة 3 و 4: الفروع والمستخدمين والصلاحيات الـ 15 -->
-            <div id="mod_users" class="sub-panel">
-                <div class="white-card">
-                    <h3 style="color:var(--primary-blue); margin-bottom:12px;">👥 إدارة الحسابات والصلاحيات المركزية</h3>
-                    <form onsubmit="createNewUser(event)">
-                        <div class="form-group"><label>الاسم الكامل:</label><input type="text" id="uFull" required></div>
-                        <div class="form-group"><label>اسم الدخول:</label><input type="text" id="uFirst" required></div>
-                        <div class="form-group"><label>رقم الهاتف / واتساب:</label><input type="text" id="uPhone" required></div>
-                        <div class="form-group"><label>كلمة المرور الدائمة:</label><input type="text" id="uPass" required></div>
-                        <div class="form-group">
-                            <label>الدور الوظيفي:</label>
-                            <select id="uRole">
-                                <option value="student">طالب</option>
-                                <option value="teacher">معلم</option>
-                                <option value="parent">ولي أمر</option>
-                                <option value="supervisor">مشرف تربوي</option>
-                                <option value="staff">موظف إداري</option>
-                                <option value="admin">مدير منصة مركزي</option>
-                            </select>
-                        </div>
-                        <div class="form-group"><label>الصف والشعبة:</label><input type="text" id="uGrade" placeholder="مثال: الأول الثانوي - أ"></div>
-                        <button type="submit" class="btn-primary">إنشاء الحساب وتفعيل الصلاحية ✓</button>
-                    </form>
-                </div>
-            </div>
-
-            <!-- الوحدة 5 و 6 و 7: الدروس والاختبارات (الآلية واليدوية + Kiosk) -->
-            <div id="mod_academic" class="sub-panel">
-                <div class="white-card" id="examCreatorBox">
-                    <h3 style="color:var(--primary-blue); margin-bottom:12px;">📝 إعداد الدروس والاختبارات المحمية</h3>
-                    <form onsubmit="createExamOrLesson(event)">
-                        <div class="form-group"><label>العنوان والمادة:</label><input type="text" id="acTitle" required></div>
-                        <div class="form-group"><label>الصف والشعبة:</label><input type="text" id="acGrade" required></div>
-                        <div class="form-group"><label>رفع ملف (PDF, Word, صور, فيديو, صوت):</label><input type="file" id="acFile"></div>
-                        <button type="submit" class="btn-green">نشر المحتوى التعليمي المحمي ✓</button>
-                    </form>
-                </div>
-                <div class="white-card">
-                    <h3 style="color:var(--primary-blue); margin-bottom:10px;">📚 المحتوى التعليمي والاختبارات المتاحة</h3>
-                    <div id="academicContentList">لا توجد عناصر منشورة حالياً.</div>
-                </div>
-            </div>
-
-            <!-- الوحدة 8 و 9: الفصول المباشرة والسبورة التفاعلية -->
-            <div id="mod_live" class="sub-panel">
-                <div class="white-card">
-                    <h3 style="color:var(--primary-blue); margin-bottom:10px;">🎥 الفصول المباشرة (صوت وصورة) والسبورة التفاعلية</h3>
-                    <div class="form-group"><label>اسم الغرفة / الفصل الدراسي:</label><input type="text" id="roomInput" placeholder="مثال: VSchool_Class_1"></div>
-                    <button type="button" class="btn-primary" onclick="openLiveClass()">بدء البث المباشر الآمن</button>
-                    <div id="liveFrameBox" style="margin-top:12px; height:350px; display:none; border-radius:12px; overflow:hidden;"></div>
-                </div>
-                <div class="white-card">
-                    <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
-                        <h3 style="color:var(--primary-blue);">🎨 السبورة التفاعلية</h3>
-                        <button type="button" class="btn-danger" onclick="clearWhiteboard()">مسح السبورة</button>
-                    </div>
-                    <canvas id="whiteboardCanvas"></canvas>
-                </div>
-            </div>
-
-            <!-- الوحدة 10 إلى 15: الحضور، المالية، التقارير، إعدادات المتصفح، الأرشيف والأمان -->
-            <div id="mod_security" class="sub-panel">
-                <div class="white-card">
-                    <h3 style="color:var(--primary-blue); margin-bottom:10px;">🛡️ سياسات متصفح V-School والأرشيف السحابي</h3>
-                    <p style="font-size:13px; color:var(--text-muted); margin-bottom:12px;">
-                        جميع الجلسات مراقبة ومرتبطة بقاعدة البيانات السحابية. يمكنك تصدير نسخة احتياطية كاملة في أي وقت.
-                    </p>
-                    <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;">
-                        <button type="button" class="btn-orange" onclick="downloadExternalBackup('activity_logs', 'csv')">💾 تصدير سجل الأمان (CSV)</button>
-                        <button type="button" class="btn-orange" onclick="downloadExternalBackup('users', 'csv')">💾 تصدير قاعدة المستخدمين</button>
-                        <button type="button" class="btn-orange" onclick="downloadExternalBackup('public_requests', 'csv')">💾 تصدير طلبات الزوار</button>
-                    </div>
-                    <table>
-                        <thead><tr><th>المستخدم</th><th>الإجراء</th><th>التفاصيل</th><th>الوقت</th></tr></thead>
-                        <tbody id="securityLogsTable"></tbody>
-                    </table>
-                </div>
-            </div>
-
-        </div>
-    </section>
-
-    <footer>
-        <div style="font-weight:700; color:var(--text-dark);">جميع الحقوق محفوظة © 2026 أكاديمية فيرتشوال سكول | V-School</div>
-        <div style="font-weight:700; color:var(--primary-green);">برمجة وتطوير: Fawaz ALamrani</div>
-    </footer>
-    <script src="https://jsdelivr.net"></script>
-    <script src="core.js"></script>
-    <script>
-        let currentUser = null;
-
-        // 1. فحص درع حماية متصفح V-School عند الفتح
-        function checkBrowserSecurity() {
-            const isVSchoolApp = navigator.userAgent.includes('VSchoolBrowser');
-            const isDevMode = new URLSearchParams(window.location.search).get('dev') === '1';
-            if (!isVSchoolApp && !isDevMode) {
-                document.getElementById('browserGuardScreen').style.display = 'flex';
-                document.getElementById('loginView').classList.remove('active');
-            }
-        }
-
-        // 2. تسجيل الدخول الآمن والتحقق من الصلاحية
-        async function handleLogin(e) {
-            e.preventDefault();
-            const userInp = document.getElementById('loginUser').value.trim();
-            const passInp = document.getElementById('loginPass').value.trim();
-            const msgBox = document.getElementById('loginMsg');
-            const db = (typeof getDB === 'function') ? getDB() : null;
-
-            if (!db) {
-                msgBox.innerText = 'جاري تهيئة الاتصال السحابي، حاول مرة أخرى...';
-                msgBox.style.display = 'block';
-                return;
-            }
-
-            const { data, error } = await db.from('users')
-                .select('*')
-                .or(`first_name.eq.${userInp},phone.eq.${userInp}`)
-                .eq('password', passInp)
-                .single();
-
-            if (error || !data) {
-                msgBox.innerText = '❌ بيانات الدخول غير صحيحة أو الحساب غير مفعل.';
-                msgBox.style.display = 'block';
-                if (typeof recordActivity === 'function') {
-                    await recordActivity({ id: null, full_name: userInp, role: 'unknown' }, 'محاولة دخول فاشلة', 'security', 'بيانات غير مطابقة');
-                }
-                return;
-            }
-
-            currentUser = data;
-            if (typeof setOnlineStatus === 'function') await setOnlineStatus(currentUser.id, true);
-            if (typeof recordActivity === 'function') await recordActivity(currentUser, 'تسجيل دخول آمن', 'auth', 'دخول عبر متصفح V-School');
-
-            document.getElementById('loginView').classList.remove('active');
-            document.getElementById('portalView').classList.add('active');
-            document.getElementById('userDisplayName').innerText = currentUser.full_name || currentUser.first_name;
-            document.getElementById('userRoleBadge').innerText = translateRole(currentUser.role);
-            buildModulesByRole();
-        }
-
-        function translateRole(role) {
-            const roles = { admin: 'مدير المنصة المركزي', supervisor: 'مشرف تربوي', teacher: 'معلم', student: 'طالب', parent: 'ولي أمر', staff: 'موظف إداري' };
-            return roles[role] || role;
-        }
-
-        // 3. بناء الوحدات الـ 15 وتوزيعها حسب صلاحية المستخدم
-        function buildModulesByRole() {
-            const menu = document.getElementById('modulesMenu');
-            const role = currentUser.role;
-            let items = [];
-
-            if (role === 'admin') {
-                items = [
-                    { id: 'mod_landing', label: '1. إدارة الواجهة العامة' },
-                    { id: 'mod_requests', label: '2. طلبات الزوار والحجز' },
-                    { id: 'mod_users', label: '3. المستخدمون والصلاحيات' },
-                    { id: 'mod_users', label: '4. الفروع والأقسام' },
-                    { id: 'mod_academic', label: '5. الجداول والخطط' },
-                    { id: 'mod_academic', label: '6. الدروس والمناهج' },
-                    { id: 'mod_academic', label: '7. الاختبارات والرقابة' },
-                    { id: 'mod_live', label: '8. الفصول المباشرة' },
-                    { id: 'mod_live', label: '9. السبورة التفاعلية' },
-                    { id: 'mod_security', label: '10. الحضور والدرجات' },
-                    { id: 'mod_security', label: '11. الشؤون المالية' },
-                    { id: 'mod_security', label: '12. التواصل والإشعارات' },
-                    { id: 'mod_security', label: '13. التقارير والإحصاء' },
-                    { id: 'mod_security', label: '14. سياسات المتصفح' },
-                    { id: 'mod_security', label: '15. الأرشيف والنسخ الاحتياطي' }
-                ];
-            } else if (role === 'teacher' || role === 'supervisor') {
-                items = [
-                    { id: 'mod_academic', label: '📚 الدروس والاختبارات' },
-                    { id: 'mod_live', label: '🎥 الفصول المباشرة والسبورة' },
-                    { id: 'mod_security', label: '📊 سجل المتابعة' }
-                ];
-            } else {
-                document.getElementById('examCreatorBox').style.display = 'none';
-                items = [
-                    { id: 'mod_academic', label: '📚 دروسي واختباراتي' },
-                    { id: 'mod_live', label: '🎥 دخول الفصل المباشر' }
-                ];
-            }
-
-            menu.innerHTML = items.map((item, i) => `
-                <button type="button" class="mod-btn ${i === 0 ? 'active' : ''}" onclick="switchModule('${item.id}', this)">
-                    ${item.label}
-                </button>
-            `).join('');
-
-            if (items.length > 0) switchModule(items[0].id, menu.children[0]);
-        }
-
-        function switchModule(panelId, btnEl) {
-            document.querySelectorAll('.sub-panel').forEach(p => p.classList.remove('active'));
-            document.querySelectorAll('.mod-btn').forEach(b => b.classList.remove('active'));
-            const target = document.getElementById(panelId);
-            if (target) target.classList.add('active');
-            if (btnEl) btnEl.classList.add('active');
-
-            if (panelId === 'mod_landing') loadAdminLandingSettings();
-            if (panelId === 'mod_requests') loadPublicRequests();
-            if (panelId === 'mod_security') loadSecurityLogs();
-        }
-        // 4. إدارة إعدادات وأقسام الواجهة العامة من لوحة المدير
-        async function loadAdminLandingSettings() {
-            const db = getDB();
-            if (!db) return;
-            const { data } = await db.from('landing_settings').select('*').eq('id', 1).single();
-            if (data) {
-                document.getElementById('setAcNameAr').value = data.academy_name_ar || '';
-                document.getElementById('setAcNameEn').value = data.academy_name_en || '';
-                document.getElementById('setTickerAr').value = data.ticker_news_ar || '';
-                document.getElementById('setTickerEn').value = data.ticker_news_en || '';
-                document.getElementById('setWhatsapp').value = data.whatsapp_number || '';
-                document.getElementById('setBrowserUrl').value = data.browser_download_url || '';
-            }
-        }
-
-        async function saveLandingSettings(e) {
-            e.preventDefault();
-            const db = getDB();
-            if (!db) return;
-            const payload = {
-                academy_name_ar: document.getElementById('setAcNameAr').value,
-                academy_name_en: document.getElementById('setAcNameEn').value,
-                ticker_news_ar: document.getElementById('setTickerAr').value,
-                ticker_news_en: document.getElementById('setTickerEn').value,
-                whatsapp_number: document.getElementById('setWhatsapp').value,
-                browser_download_url: document.getElementById('setBrowserUrl').value,
-                updated_at: new Date().toISOString()
-            };
-            const { error } = await db.from('landing_settings').update(payload).eq('id', 1);
-            alert(error ? 'حدث خطأ أثناء الحفظ' : '✅ تم تحديث ونشر إعدادات الواجهة العامة بنجاح!');
-        }
-
-        async function saveLandingSection(e) {
-            e.preventDefault();
-            const db = getDB();
-            if (!db) return;
-            const payload = {
-                section_key: document.getElementById('secKey').value.trim(),
-                title_ar: document.getElementById('secTitleAr').value,
-                title_en: document.getElementById('secTitleEn').value,
-                content_ar: document.getElementById('secBodyAr').value,
-                content_en: document.getElementById('secBodyEn').value,
-                sort_order: parseInt(document.getElementById('secOrder').value) || 1,
-                is_visible: true, is_published: true
-            };
-            const { error } = await db.from('landing_sections').upsert(payload, { onConflict: 'section_key' });
-            alert(error ? 'خطأ: ' + error.message : '✅ تم حفظ القسم ونشره في الواجهة العامة!');
-        }
-
-        // 5. عرض طلبات الزوار والحجز
-        async function loadPublicRequests() {
-            const db = getDB();
-            const tbody = document.getElementById('publicRequestsTable');
-            if (!db) return;
-            const { data } = await db.from('public_requests').select('*').order('created_at', { ascending: false });
-            if (!data || data.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="6">لا توجد طلبات واردة حالياً.</td></tr>';
-                return;
-            }
-            tbody.innerHTML = data.map(r => `
-                <tr>
-                    <td>${r.request_type === 'booking' ? '📅 حجز' : '❓ استفسار'}</td>
-                    <td><strong>${r.full_name}</strong></td>
-                    <td>${r.phone_whatsapp}</td>
-                    <td>${r.section_interest || '-'}</td>
-                    <td>${r.message || '-'}</td>
-                    <td>${r.status}</td>
-                </tr>`).join('');
-        }
-
-        // 6. إنشاء حسابات المستخدمين
-        async function createNewUser(e) {
-            e.preventDefault();
-            const db = getDB();
-            if (!db) return;
-            const newUser = {
-                full_name: document.getElementById('uFull').value,
-                first_name: document.getElementById('uFirst').value,
-                phone: document.getElementById('uPhone').value,
-                password: document.getElementById('uPass').value,
-                role: document.getElementById('uRole').value,
-                grade_section: document.getElementById('uGrade').value
-            };
-            const { error } = await db.from('users').insert([newUser]);
-            alert(error ? 'خطأ في إنشاء الحساب: ' + error.message : '✅ تم إنشاء الحساب وتفعيله بنجاح!');
-        }
-
-        // 7. الفصول المباشرة والسبورة التفاعلية
-        function openLiveClass() {
-            const room = document.getElementById('roomInput').value.trim() || 'VSchool_Main_Room';
-            const box = document.getElementById('liveFrameBox');
-            box.style.display = 'block';
-            box.innerHTML = `<iframe src="https://jit.si{encodeURIComponent(room)}" allow="camera; microphone; fullscreen; display-capture" style="width:100%; height:100%; border:none;"></iframe>`;
-        }
-
-        const canvas = document.getElementById('whiteboardCanvas');
-        const ctx = canvas ? canvas.getContext('2d') : null;
-        let drawing = false;
-        if (canvas && ctx) {
-            canvas.addEventListener('pointerdown', e => { drawing = true; ctx.beginPath(); ctx.moveTo(e.offsetX, e.offsetY); });
-            canvas.addEventListener('pointermove', e => { if (!drawing) return; ctx.lineWidth = 3; ctx.strokeStyle = '#2563EB'; ctx.lineTo(e.offsetX, e.offsetY); ctx.stroke(); });
-            window.addEventListener('pointerup', () => drawing = false);
-        }
-        function clearWhiteboard() { if (ctx && canvas) ctx.clearRect(0, 0, canvas.width, canvas.height); }
-
-        // 8. سجل الأمان والخروج الآمن
-        async function loadSecurityLogs() {
-            const db = getDB();
-            const tbody = document.getElementById('securityLogsTable');
-            if (!db) return;
-            const { data } = await db.from('activity_logs').select('*').order('id', { ascending: false }).limit(20);
-            if (data) {
-                tbody.innerHTML = data.map(l => `<tr><td>${l.user_name || '-'}</td><td>${l.action_type}</td><td>${l.details}</td><td>${l.action_time || ''}</td></tr>`).join('');
-            }
-        }
-
-        async function secureLogout() {
-            if (currentUser && typeof setOnlineStatus === 'function') await setOnlineStatus(currentUser.id, false);
-            currentUser = null;
-            location.reload();
-        }
-
-        function toggleLang() {
-            const isAr = document.documentElement.dir === 'rtl';
-            document.documentElement.dir = isAr ? 'ltr' : 'rtl';
-            document.documentElement.lang = isAr ? 'en' : 'ar';
-        }
-
-        window.addEventListener('DOMContentLoaded', () => {
-            checkBrowserSecurity();
-            if (typeof initClock === 'function') initClock('globalLiveClock');
-        });
-    </script>
-</body>
-</html>
-
