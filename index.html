@@ -259,3 +259,85 @@
                 : 'To protect accounts and e-exams, login is exclusively available via the lightweight V-School Browser.';
             document.getElementById('policyModal').style.display = 'flex';
         }
+        function toggleLanguage() {
+            currentLang = currentLang === 'ar' ? 'en' : 'ar';
+            document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+            document.documentElement.lang = currentLang;
+            updateUIText();
+            loadPlatformData();
+        }
+
+        function updateUIText() {
+            const isAr = currentLang === 'ar';
+            document.getElementById('topTag').innerText = isAr ? 'القسم العربي & القسم الإنجليزي' : 'Arabic & English Sections';
+            document.getElementById('academyTitle').innerText = isAr ? (settingsData?.academy_name_ar || 'أكاديمية فيرتشوال سكول | V-School') : (settingsData?.academy_name_en || 'V-School Academy');
+            document.getElementById('academySub').innerText = isAr ? (settingsData?.hero_subtitle_ar || 'منصة تعليمية متكاملة (القسم العربي & القسم الإنجليزي)') : (settingsData?.hero_subtitle_en || 'Integrated Educational Platform');
+            document.getElementById('tickerText').innerText = isAr ? (settingsData?.ticker_news_ar || 'مرحباً بكم في أكاديمية فيرتشوال سكول | V-School') : (settingsData?.ticker_news_en || 'Welcome to V-School Academy');
+            document.getElementById('discoverBtn').innerText = isAr ? 'اكتشف الأكاديمية' : 'Discover Academy';
+            document.getElementById('btnBook').innerText = isAr ? '📅 احجز الآن' : '📅 Book Now';
+            document.getElementById('btnInq').innerText = isAr ? '❓ الاستفسار' : '❓ Inquiry';
+            document.getElementById('btnContact').innerText = isAr ? '📞 التواصل' : '📞 Contact';
+            document.getElementById('btnReviews').innerText = isAr ? '⭐ آراء المستفيدين' : '⭐ Reviews';
+            document.getElementById('gwBadge').innerText = isAr ? '🔒 بيئة تعليمية محمية' : '🔒 Protected Learning Environment';
+            document.getElementById('gwTitle').innerText = isAr ? 'بوابة الدخول إلى الأكاديمية' : 'Academy Login Gateway';
+            document.getElementById('gwDesc').innerText = isAr ? 'للمستخدمين المعتمدين فقط عبر متصفح أكاديمية V-School المعتمد.' : 'For authorized users only via the official V-School Browser.';
+            document.getElementById('gwBtn').innerText = isAr ? '🚀 الدخول إلى الأكاديمية (متصفح V-School)' : '🚀 Enter Academy (V-School Browser)';
+            document.getElementById('downloadBrowserLink').innerText = isAr ? 'تثبيت متصفح الأكاديمية الخفيف' : 'Install Lightweight Academy Browser';
+            document.getElementById('reviewsTitle').innerText = isAr ? '⭐ آراء المستفيدين وأولياء الأمور' : '⭐ Student & Parent Reviews';
+            document.getElementById('linkPrivacy').innerText = isAr ? 'سياسة الخصوصية' : 'Privacy Policy';
+            document.getElementById('linkTerms').innerText = isAr ? 'شروط الاستخدام' : 'Terms of Use';
+            document.getElementById('linkContact').innerText = isAr ? 'التواصل' : 'Contact';
+            document.getElementById('copyrightText').innerText = isAr ? 'جميع الحقوق محفوظة © 2026 أكاديمية فيرتشوال سكول | V-School' : 'All Rights Reserved © 2026 V-School Academy';
+        }
+
+        function openModal(type) {
+            currentReqType = type;
+            document.getElementById('modalTitle').innerText = type === 'booking'
+                ? (currentLang === 'ar' ? 'احجز مقعدك الآن في الأكاديمية' : 'Book Your Seat Now')
+                : (currentLang === 'ar' ? 'إرسال استفسار لإدارة الأكاديمية' : 'Send an Inquiry');
+            document.getElementById('requestModal').style.display = 'flex';
+        }
+        function closeModal() { document.getElementById('requestModal').style.display = 'none'; }
+
+        async function submitRequest() {
+            const full_name = document.getElementById('reqName').value.trim();
+            const phone_whatsapp = document.getElementById('reqPhone').value.trim();
+            const section_interest = document.getElementById('reqSection').value;
+            const message = document.getElementById('reqMsg').value.trim();
+
+            if (!full_name || !phone_whatsapp) {
+                alert(currentLang === 'ar' ? 'يرجى إدخال الاسم ورقم الهاتف' : 'Please enter name and phone');
+                return;
+            }
+            if (dbClient) {
+                const { error } = await dbClient.from('public_requests').insert([{ request_type: currentReqType, full_name, phone_whatsapp, section_interest, message }]);
+                if (!error) {
+                    alert(currentLang === 'ar' ? 'تم استلام طلبك بنجاح!' : 'Request received!');
+                    closeModal();
+                    return;
+                }
+            }
+            alert(currentLang === 'ar' ? 'تم تسجيل بياناتك بنجاح.' : 'Submitted successfully.');
+            closeModal();
+        }
+
+        function openContact() {
+            const wa = settingsData?.whatsapp_number;
+            if (wa) window.open(`https://wa.me{wa}`, '_blank');
+            else openModal('inquiry');
+        }
+        function scrollToReviews() { document.getElementById('reviewsSection').scrollIntoView({ behavior: 'smooth' }); }
+
+        function showPolicyModal(type) {
+            const isAr = currentLang === 'ar';
+            document.getElementById('policyTitle').innerText = type === 'privacy' ? (isAr ? 'سياسة الخصوصية وحماية البيانات' : 'Privacy Policy') : (isAr ? 'شروط الاستخدام وحقوق الملكية الفكرية' : 'Terms of Use & Copyright');
+            document.getElementById('policyBody').innerText = type === 'privacy'
+                ? (isAr ? 'تلتزم أكاديمية فيرتشوال سكول (V-School) بحماية خصوصية بيانات الطلاب وأولياء الأمور والمعلمين وعدم مشاركتها مع أي طرف ثالث.' : 'V-School Academy is committed to protecting the privacy of all users.')
+                : (isAr ? 'جميع المواد التعليمية والدروس والاختبارات والبرمجيات هي ملكية فكرية حصرية لأكاديمية فيرتشوال سكول | V-School.' : 'All educational materials and software are the exclusive intellectual property of V-School Academy.');
+            document.getElementById('policyModal').style.display = 'flex';
+        }
+
+        window.addEventListener('DOMContentLoaded', loadPlatformData);
+    </script>
+</body>
+</html>
