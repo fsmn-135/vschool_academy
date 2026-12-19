@@ -212,3 +212,50 @@
             { icon: '🏆', title_ar: '7. معرض الصور والفيديو والإنجازات', title_en: '7. Gallery, Achievements & Partners', content_ar: 'نماذج من الفصول التفاعلية، إنجازات طلابنا المتفوقين، وشراكاتنا التعليمية المعتمدة.', content_en: 'Highlights of our interactive classes, student achievements, and accredited partners.' },
             { icon: '❓', title_ar: '8. الأسئلة الشائعة', title_en: '8. Frequently Asked Questions', content_ar: '• كيف أنضم للأكاديمية؟ اضغط على زر (احجز الآن) وسيتواصل معك فريق القبول.\n• كيف أدخل لحسابي؟ يتم الدخول حصراً عبر متصفح V-School الآمن لحماية الطلاب والاختبارات.', content_en: '• How to join? Click (Book Now) and our admissions team will contact you.\n• How to login? Exclusively via the secure V-School Browser.' }
         ];
+        async function loadPlatformData() {
+            renderSections(defaultSections);
+            if (!dbClient) return;
+            try {
+                const { data: settings } = await dbClient.from('landing_settings').select('*').eq('id', 1).single();
+                if (settings) { settingsData = settings; updateUIText(); }
+
+                const { data: sections } = await dbClient.from('landing_sections').select('*').eq('is_visible', true).eq('is_published', true).order('sort_order', { ascending: true });
+                if (sections && sections.length > 0) renderSections(sections);
+
+                const { data: reviews } = await dbClient.from('landing_faqs_reviews').select('*').eq('item_type', 'review').eq('is_visible', true).order('sort_order', { ascending: true });
+                if (reviews && reviews.length > 0) renderReviews(reviews);
+            } catch (err) { console.log('Fast local mode'); }
+        }
+
+        function renderSections(list) {
+            document.getElementById('sectionsWrapper').innerHTML = list.map((sec, idx) => `
+                <div class="section-item ${idx === 0 ? 'active' : ''}" onclick="this.classList.toggle('active')">
+                    <div class="section-header">
+                        <span><span class="section-icon">${sec.icon || '📌'}</span>${currentLang === 'ar' ? sec.title_ar : sec.title_en}</span>
+                        <span>▾</span>
+                    </div>
+                    <div class="section-body" style="white-space: pre-line;">${currentLang === 'ar' ? (sec.content_ar || '') : (sec.content_en || '')}</div>
+                </div>`).join('');
+        }
+
+        function renderReviews(list) {
+            document.getElementById('reviewsList').innerHTML = list.map(rev => `
+                <div class="review-card">
+                    <strong>${currentLang === 'ar' ? rev.title_or_author_ar : rev.title_or_author_en}:</strong>
+                    <p style="color: var(--text-muted); margin-top: 4px;">${currentLang === 'ar' ? rev.body_ar : rev.body_en}</p>
+                </div>`).join('');
+        }
+
+        function launchAcademyBrowser() {
+            window.location.href = settingsData?.browser_scheme_url || 'vschool://login';
+            setTimeout(() => { showBrowserInstallInfo(); }, 1600);
+        }
+
+        function showBrowserInstallInfo() {
+            const isAr = currentLang === 'ar';
+            document.getElementById('policyTitle').innerText = isAr ? 'متصفح أكاديمية V-School الآمن' : 'Secure V-School Browser';
+            document.getElementById('policyBody').innerText = isAr
+                ? 'لحماية حسابات الطلاب والمعلمين والاختبارات الإلكترونية، يتم الدخول حصراً عبر متصفح الأكاديمية الخفيف. إذا لم يكن مثبتاً على جهازك، يرجى تحميل النسخة المعتمدة من إدارة الأكاديمية.'
+                : 'To protect accounts and e-exams, login is exclusively available via the lightweight V-School Browser.';
+            document.getElementById('policyModal').style.display = 'flex';
+        }
